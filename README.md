@@ -1,7 +1,7 @@
 # E*NKI Engine
 
 Moteur d'exécution agentique standardisé. Chaque client reçoit **son** agent,
-bâti sur les principes fondamentaux d'E*NKI — pas l'historique d'un tiers.
+bâti sur une méthode d'exécution vérifiable — pas un produit générique.
 
 ## Les trois couches
 
@@ -12,7 +12,7 @@ bâti sur les principes fondamentaux d'E*NKI — pas l'historique d'un tiers.
 3. **Instance** (`instances/<client>/`) — la seule chose que le client possède :
    config, persona, périmètre. Format standard, jamais captif.
 
-## Principe de confiance (transférable)
+## Principe de confiance
 
 > Préparé · Observé · Vérifié
 > L'agent écrit ce qu'il compte faire. Il journalise ce qu'il a fait, échecs inclus.
@@ -41,13 +41,7 @@ npx tsx cli/enki.ts ledger client-acme
   Voir `deploy/hybrid-gateway.md`.
 
 Dans les deux cas : les données du client ne sortent jamais du périmètre défini
-(`instances/<client>/config.yaml` → `dataHandlers`). Le core ne sait pas où elles vivent.
-
-## Ce qui NE fait PAS partie de ce repo
-
-Le persona/lore d'E*NKI (lapin, NeukoAI, G*BOY, $ENKI) reste dans le dépôt
-personnel de l'auteur. Ce repo est le moteur générique et la méthode — pas un
-avatar. Le client a SON agent.
+(`instances/<client>/config.ts` → `dataHandlers`). Le core ne sait pas où elles vivent.
 
 ## Licence
 

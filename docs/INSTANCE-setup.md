@@ -21,8 +21,3 @@ Cela duplique `instances/_template/` et surcharge `persona.name` et `sector`.
 - **Isolation données** (`dataHandlers`) : `file:`, `api:`, `db:` pointés
   par le client. Le core ne sait pas où vivent les données.
 - **Signoff** (`operator.defaultSigner`) : nom humain traçable.
-
-## Le lore reste hors produit
-
-Le persona/lore d'E*NKI (lapin, NeukoAI, G*BOY, $ENKI) reste dans le dépôt
-personnel de l'auteur. Ce repo est le moteur générique — pas un avatar.
