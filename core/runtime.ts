@@ -1,25 +1,27 @@
 /**
  * core/runtime.ts — Orchestrateur.
  *
- * Boucle d'exécution d'une skill dans une instance :
- *   1. vérifie kill-switch
- *   2. charge scope + manifest de la skill
- *   3. PREPARED : la skill propose (ne fait rien)
- *   4. vérifie périmètre (ScopeViolation → escalade, pas d'exécution)
- *   5. OBSERVED : exécute, journalise résultat + échecs
- *   6. si sortant : SignoffRequired sauf signer fourni
- *   7. VERIFIED : signe et journalise
+ * Séquence contraignante (correctif Opus5) :
+ *   1. kill-switch
+ *   2. PREPARED : propose() (aucun effet)
+ *   3. SCOPE : intersection instance ∩ skill — hors périmètre → escalade
+ *   4. EXECUTE : effets internes confinés (caps.injectés, jamais fs direct)
+ *   5. si OUTBOUND : requireSignoff → EMIT (effet sortant) → VERIFIED
+ *      sinon : fin (OBSERVED seul)
  *
- * Aucune décision métier ici : la skill fournit propose()/execute().
+ * Aucun effet sortant n'est produit sans signoff. execute() ne peut pas
+ * produire de sortant : la skill doit implémenter emit() pour ça.
  */
 
-import { readFileSync } from 'node:fs';
-import { entry, type LedgerEntry } from './ledger.js';
-import { assertInScope, isOutbound, type Scope } from './scope.js';
+import { entry, type LedgerEntry, type LedgerInput } from './ledger.js';
+import { assertInScope, isOutbound, intersection, type Scope } from './scope.js';
 import { requireSignoff } from './signoff.js';
 import { AuditLog, ledgerDirFor } from './audit.js';
 import { isKilled } from './kill-switch.js';
-import type { SkillModule } from '../skills/_template/manifest.js';
+import { confine, confineRead } from './confine.js';
+import { dirname } from 'node:path';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import type { SkillModule, Caps } from '../skills/_template/manifest.js';
 
 export interface RunResult {
   prepared: LedgerEntry;
@@ -35,68 +37,84 @@ export interface RunContext {
   instancesRoot: string;
   skill: SkillModule;
   params: Record<string, unknown>;
-  /** Signataire humain pour les actions sortantes. null → demande (échoue). */
   signer: string | null;
-  /** Config de l'instance (pour résoudre les dataHandlers). */
+  /** Scope signé de l'instance (croisé avec le scope skill). */
+  instanceScope: Scope;
+  /** Config de l'instance (pour résoudre les dataHandlers, confinés). */
   cfg: { dataHandlers?: Record<string, string> };
+}
+
+/** Construit les capacités confinées pour une instance. */
+function makeCaps(instanceDir: string): Caps {
+  return {
+    instanceDir,
+    read: (rel) => {
+      const p = confineRead(instanceDir, rel);
+      return readFileSync(p, 'utf8');
+    },
+    write: (rel, content) => {
+      const p = confine(instanceDir, rel);
+      mkdirSync(dirname(p), { recursive: true });
+      writeFileSync(p, content);
+    },
+  };
 }
 
 export function runSkill(ctx: RunContext): RunResult {
   const audit = new AuditLog(ledgerDirFor(ctx.instancesRoot, ctx.client));
 
   if (isKilled(ctx.instanceDir)) {
-    const e = entry('prepared', ctx.skill.name, 'Bloqué', 'Kill-switch armé — exécution refusée.');
-    audit.append(e);
+    const e = audit.append({ state: 'prepared', source: ctx.skill.name, label: 'Bloqué', detail: 'Kill-switch armé — exécution refusée.' });
     return { prepared: e, observed: e, verified: null, escalated: true, error: 'kill-switch' };
   }
 
-  // 3. PREPARED — la skill décrit ce qu'elle compte faire
-  const proposal = ctx.skill.propose(ctx.params);
-  const prepared = entry('prepared', ctx.skill.name, proposal.label, proposal.detail);
-  audit.append(prepared);
+  const caps = makeCaps(ctx.instanceDir);
 
-  // 4. périmètre
+  // 2. PREPARED
+  const proposal = ctx.skill.propose(ctx.params, caps);
+  const prepared = audit.append({ state: 'prepared', source: ctx.skill.name, label: proposal.label, detail: proposal.detail });
+
+  // 3. SCOPE — intersection instance ∩ skill
+  const effective = intersection(ctx.instanceScope, ctx.skill.scope);
   try {
-    assertInScope(ctx.skill.scope, proposal.action, proposal.source);
+    assertInScope(effective, proposal.action, proposal.source);
   } catch (err) {
-    const e = entry('observed', ctx.skill.name, 'Escalade', `Hors périmètre : ${(err as Error).message}`);
-    audit.append(e);
+    const e = audit.append({ state: 'observed', source: ctx.skill.name, label: 'Escalade', detail: `Hors périmètre : ${(err as Error).message}` });
     return { prepared, observed: e, verified: null, escalated: true, error: (err as Error).message };
   }
 
-  // 5. OBSERVED — exécution (préparation, pas d'effet sortant réel ici)
+  // 4. EXECUTE — effets internes uniquement
   let observed: LedgerEntry;
   try {
-    const out = ctx.skill.execute({ ...ctx.params, _handler: ctx.cfg.dataHandlers?.[ctx.skill.name] });
-    observed = entry('observed', ctx.skill.name, out.label, out.detail, { failed: false });
+    const out = ctx.skill.execute(ctx.params, caps);
+    observed = audit.append({ state: 'observed', source: ctx.skill.name, label: out.label, detail: out.detail, failed: false });
   } catch (err) {
-    observed = entry('observed', ctx.skill.name, 'Échec', (err as Error).message, { failed: true });
-    audit.append(observed);
+    observed = audit.append({ state: 'observed', source: ctx.skill.name, label: 'Échec', detail: (err as Error).message, failed: true });
     return { prepared, observed, verified: null, escalated: false, error: (err as Error).message };
   }
   audit.append(observed);
+  const observedResult = observed;
 
-  // 6. signoff si sortant
+  // 5. OUTBOUND ? → signoff → emit → verified
   const outbound = isOutbound(proposal.action);
-  try {
-    const so = requireSignoff(outbound, ctx.signer, proposal.label);
-    if (outbound && so.signedBy !== 'system') {
-      const verified = entry('verified', ctx.skill.name, proposal.label, `Validé par ${so.signedBy}`, { signedBy: so.signedBy });
-      audit.append(verified);
-      return { prepared, observed, verified, escalated: false };
+  if (outbound) {
+    try {
+      const so = requireSignoff(true, ctx.signer, proposal.label);
+      // EMIT seulement après signoff
+      if (ctx.skill.emit) {
+        const emitted = ctx.skill.emit(ctx.params, caps);
+        const verified = audit.append({ state: 'verified', source: ctx.skill.name, label: emitted.label, detail: emitted.detail, signedBy: so.signedBy });
+        return { prepared, observed: observedResult, verified, escalated: false };
+      } else {
+        // pas d'emit défini : l'effet sortant ne peut pas être produit
+        const e = audit.append({ state: 'observed', source: ctx.skill.name, label: 'Bloqué', detail: 'Action sortante mais aucune implémentation emit().' });
+        return { prepared, observed: observedResult, verified: null, escalated: true, error: 'no-emit' };
+      }
+    } catch (err) {
+      const e = audit.append({ state: 'observed', source: ctx.skill.name, label: 'En attente', detail: `Signoff requis non fourni : ${(err as Error).message}` });
+      return { prepared, observed: observedResult, verified: null, escalated: true, error: (err as Error).message };
     }
-  } catch (err) {
-    const e = entry('observed', ctx.skill.name, 'En attente', `Signoff requis non fourni : ${(err as Error).message}`);
-    audit.append(e);
-    return { prepared, observed, verified: null, escalated: true, error: (err as Error).message };
   }
 
-  return { prepared, observed, verified: null, escalated: false };
-}
-
-/** Charge le scope d'une instance depuis son config.yaml (yaml minimal). */
-export function loadScope(configPath: string): Scope {
-  // Lecture simplifiée : on s'appuie sur config.ts compilé plutôt que YAML brut.
-  // Pour le MVP, le scope est fourni par l'instance via config.ts.
-  throw new Error('use loadInstance()');
+  return { prepared, observed: observedResult, verified: null, escalated: false };
 }

@@ -1,16 +1,28 @@
 /**
  * skills/_template/manifest.ts — Type partagé de toute skill E*NKI Engine.
  *
- * Une skill = un module qui propose() puis execute(). Elle déclare son
- * scope (verbe + source). Le runtime vérifie le périmètre avant execute().
+ * Scission des responsabilités (correctif Opus5) :
+ *   propose() : décrit, ne fait rien.
+ *   execute() : effets INTERNES à l'instance (lecture confinée, préparation).
+ *   emit()    : tout EFFET SORTANT (envoi, écriture externe). Jamais appelé
+ *               sans signoff humain (géré par le runtime).
+ *
+ * Capacités injectées (jamais fs direct dans la skill) :
+ *   caps.read(path)  : lecture confinée au dossier instance
+ *   caps.write(path) : écriture confinée au dossier instance
+ *   caps.instanceDir : racine de l'instance
  */
 
 import type { Scope } from '../../core/scope.js';
 
+export interface Caps {
+  instanceDir: string;
+  read: (relativePath: string) => string; // retourne le contenu
+  write: (relativePath: string, content: string) => void;
+}
+
 export interface Proposal {
-  /** Verbe : read | send | write | ... (doit être dans le scope) */
   action: string;
-  /** Source : email | api:shop | ... (doit être dans le scope) */
   source: string;
   label: string;
   detail: string;
@@ -25,7 +37,9 @@ export interface SkillModule {
   name: string;
   scope: Scope;
   /** Décrit ce qui sera fait, sans exécuter. */
-  propose(params: Record<string, unknown>): Proposal;
-  /** Exécute. Lève une erreur en cas d'échec (journalisé comme ÉCHEC). */
-  execute(params: Record<string, unknown>): Observation;
+  propose(params: Record<string, unknown>, caps: Caps): Proposal;
+  /** Effets internes (lecture confinée, préparation). Lève en cas d'échec. */
+  execute(params: Record<string, unknown>, caps: Caps): Observation;
+  /** Effet sortant. UNIQUEMENT appelé après signoff. Lève en cas d'échec. */
+  emit?(params: Record<string, unknown>, caps: Caps): Observation;
 }

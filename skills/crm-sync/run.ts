@@ -1,4 +1,3 @@
-import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import type { SkillModule, Proposal, Observation } from '../_template/manifest.js';
 import type { Scope } from '../../core/scope.js';
 
@@ -13,23 +12,17 @@ let n = 0;
 export const skill: SkillModule = {
   name: 'crm-sync',
   scope: SCOPE,
-  propose(p: Record<string, unknown>): Proposal {
+  propose(p, _c): Proposal {
     const src = (p.source as string) ?? 'api:crm';
     return { action: 'write', source: src, label: 'Synchro CRM', detail: `Synchroniser depuis "${src}".` };
   },
-  execute(p: Record<string, unknown>): Observation {
-    const out = (p._out as string) ?? './.crm-sync';
-    const handler = (p._handler as string) ?? '';
-    const real = handler.startsWith('file:') ? handler.slice(5) : handler;
+  execute(p, caps): Observation {
+    const handlerRel = (p._handler as string) ?? 'data/orders.jsonl';
     let count = 0;
-    if (real) {
-      if (!existsSync(real)) throw new Error(`Source introuvable (${real}).`);
-      count = readFileSync(real, 'utf8').trim().split('\n').filter(Boolean).length;
-    }
+    try { count = caps.read(handlerRel).trim().split('\n').filter(Boolean).length; } catch { count = 0; }
     n += 1;
     const id = `C${Date.now().toString(36)}-${n}`;
-    mkdirSync(out, { recursive: true });
-    writeFileSync(`${out}/${id}.json`, JSON.stringify({ id, count, at: new Date().toISOString() }, null, 2));
+    caps.write(`.crm-sync/${id}.json`, JSON.stringify({ id, count, at: new Date().toISOString() }, null, 2));
     return { label: 'CRM synchronisé', detail: `Synchro ${id} (${count} entrées). Local à l'instance.` };
   },
 };

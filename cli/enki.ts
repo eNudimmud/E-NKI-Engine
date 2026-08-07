@@ -72,17 +72,18 @@ async function cmdRun(client: string, skillName: string, params: Record<string, 
   const { dir, cfg } = await loadInstance(client);
   if (!cfg.skills.includes(skillName)) throw new Error(`Skill "${skillName}" non activée pour "${client}".`);
   const skill = await loadSkill(skillName);
-  // résout les chemins de l'instance en absolu (isolation données)
-  const cfg2 = cfg as { dataHandlers?: Record<string, string> };
-  const handler = cfg2.dataHandlers?.[skillName];
-  const absHandler = handler
-    ? handler.replace(/^file:\.\//, `${dir}/`).replace(/^file:/, `${dir}/`)
-    : undefined;
-  // chemins dérivés par instance (vault, dossiers de sortie)
-  const enriched: Record<string, unknown> = { ...params };
-  if (absHandler) enriched._handler = absHandler;
-  enriched._vault = `${dir}/.vault`;
-  enriched._out = `${dir}/.${skillName}`;
+  // scope d'instance (lu depuis config.ts, pas la skill) — croisé au runtime
+  const instanceScope = cfg.scope as {
+    allowedActions: string[]; allowedSources: string[]; outboundRequiresSignoff: boolean; statement: string;
+  };
+  // handler éventuel : chemin RELATIF à l'instance (confiné par caps)
+  const handler = cfg.dataHandlers?.[skillName];
+  // Sécurité : le client ne peut PAS injecter de chemin de handler/sortie via
+  // --params. Ces clés ne viennent QUE du config d'instance (côté déploiement).
+  const safeParams: Record<string, unknown> = { ...params };
+  for (const k of ['_handler', '_out', '_vault']) delete safeParams[k];
+  const enriched: Record<string, unknown> = { ...safeParams };
+  if (handler) enriched._handler = handler.replace(/^file:\.\//, '').replace(/^file:/, '');
   const result = runSkill({
     client,
     instanceDir: dir,
@@ -90,7 +91,8 @@ async function cmdRun(client: string, skillName: string, params: Record<string, 
     skill,
     params: enriched,
     signer,
-    cfg: { dataHandlers: absHandler ? { [skillName]: absHandler } : {} },
+    instanceScope,
+    cfg: { dataHandlers: handler ? { [skillName]: handler } : {} },
   });
   console.log(formatLedger([result.prepared, result.observed, ...(result.verified ? [result.verified] : [])]));
   if (result.escalated) console.log('\n⚠ Escalade / en attente — voir détail ci-dessus.');
@@ -116,7 +118,7 @@ async function main() {
     } else if (cmd === 'run') {
       const [client, skillName] = args;
       const params = parseParams(flag(args, '--params'));
-      const signer = flag(args, '--signer');
+      const signer = flag(args, '--signer') ?? null;
       await cmdRun(client, skillName, params, signer);
     } else if (cmd === 'ledger') {
       await cmdLedger(args[0]);

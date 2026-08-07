@@ -1,4 +1,3 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
 import type { SkillModule, Proposal, Observation } from '../_template/manifest.js';
 import type { Scope } from '../../core/scope.js';
 
@@ -13,17 +12,15 @@ let n = 0;
 export const skill: SkillModule = {
   name: 'task-breakdown',
   scope: SCOPE,
-  propose(p: Record<string, unknown>): Proposal {
+  propose(p, _c): Proposal {
     const t = (p.task as string) ?? '?';
     return { action: 'write', source: (p.source as string) ?? 'doc', label: 'Décomposition', detail: `Découper : "${t}".` };
   },
-  execute(p: Record<string, unknown>): Observation {
-    const out = (p._out as string) ?? './.task-breakdown';
+  execute(p, caps): Observation {
     const t = (p.task as string) ?? '?';
     n += 1;
     const id = `T${Date.now().toString(36)}-${n}`;
-    mkdirSync(out, { recursive: true });
-    writeFileSync(`${out}/${id}.md`, `# Plan ${id}\n\nTâche : ${t}\n\nSous-tâches parallélisables.\nRédigé ${new Date().toISOString()}\n`);
+    caps.write(`.task-breakdown/${id}.md`, `# Plan ${id}\n\nTâche : ${t}\n\nSous-tâches parallélisables.\nRédigé ${new Date().toISOString()}\n`);
     return { label: 'Plan écrit', detail: `Décomposition ${id} prête.` };
   },
 };

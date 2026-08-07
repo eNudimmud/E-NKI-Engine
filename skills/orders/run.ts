@@ -1,12 +1,10 @@
 /**
  * skills/orders/run.ts — Skill exemple : consolidation de commandes.
  *
- * Propose() décrit, execute() lit depuis le handler et produit un résumé.
- * Aucune dépendance réseau réelle dans le MVP : on lit un fichier local
- * fourni par le dataHandler de l'instance.
+ * Utilise les capacités confinées (caps.read / caps.write) : aucun fs direct.
+ * execute() = lecture+préparation (interne). Pas d'emit (aucun sortant ici).
  */
 
-import { readFileSync } from 'node:fs';
 import type { SkillModule, Proposal, Observation } from '../_template/manifest.js';
 import type { Scope } from '../../core/scope.js';
 
@@ -21,7 +19,7 @@ export const skill: SkillModule = {
   name: 'orders',
   scope: SCOPE,
 
-  propose(params: Record<string, unknown>): Proposal {
+  propose(params, _caps): Proposal {
     const channel = (params.channel as string) ?? 'email';
     const action = (params.action as string) ?? 'read';
     const outbound = action === 'send';
@@ -35,17 +33,15 @@ export const skill: SkillModule = {
     };
   },
 
-  execute(params: Record<string, unknown>): Observation {
+  execute(params, caps): Observation {
     const channel = (params.channel as string) ?? 'email';
-    // Handler résolu depuis l'instance (dataHandlers.orders) par le runtime.
-    const path = (params._handler as string) ?? './data/orders.jsonl';
-    const realPath = path.startsWith('file:') ? path.slice(5) : path;
+    const handlerRel = (params._handler as string) ?? 'data/orders.jsonl';
     let count = 0;
     try {
-      const raw = readFileSync(realPath, 'utf8').trim();
+      const raw = caps.read(handlerRel).trim();
       count = raw ? raw.split('\n').filter(Boolean).length : 0;
     } catch {
-      throw new Error(`Source "${channel}" illisible (${realPath}).`);
+      throw new Error(`Source "${channel}" illisible (${handlerRel}).`);
     }
     return {
       label: 'Commandes consolidées',

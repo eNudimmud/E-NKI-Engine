@@ -36,6 +36,21 @@ export function assertInScope(
   }
 }
 
+/**
+ * Croisement de deux périmètres : le résultat est l'intersection.
+ * Une skill ne peut être plus permissive que le contrat d'instance.
+ */
+export function intersection(a: Scope, b: Scope): Scope {
+  const acts = a.allowedActions.filter((x) => b.allowedActions.includes(x));
+  const srcs = a.allowedSources.filter((x) => b.allowedSources.includes(x));
+  return {
+    allowedActions: acts,
+    allowedSources: srcs,
+    outboundRequiresSignoff: a.outboundRequiresSignoff || b.outboundRequiresSignoff,
+    statement: `(${a.statement}) ∩ (${b.statement})`,
+  };
+}
+
 export function isOutbound(action: string): boolean {
   return action === 'send' || action === 'write-external';
 }

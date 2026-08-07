@@ -1,5 +1,26 @@
 node_modules/
+# Dossiers d'instance générés (jamais versionnés)
 instances/*/.ledger/
 instances/*/.kill
+instances/*/.vault/
+instances/*/.invoices/
+instances/*/.reminders/
+instances/*/.extracts/
+instances/*/.crm-sync/
+instances/*/.meeting-brief/
+instances/*/.content-operator/
+instances/*/.compliance-review/
+instances/*/.verification-gate/
+instances/*/.research-brief/
+instances/*/.onchain-watch/
+instances/*/.payments/
+instances/*/.deploy-monitor/
+instances/*/.ops-observability/
+instances/*/.code-review/
+instances/*/.decide/
+instances/*/.task-breakdown/
+instances/*/data/
+# Garde le template d'instance (pas de données réelles)
+!instances/_template/
 *.tsbuildinfo
 .DS_Store
