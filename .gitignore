@@ -1,0 +1,5 @@
+node_modules/
+instances/*/.ledger/
+instances/*/.kill
+*.tsbuildinfo
+.DS_Store

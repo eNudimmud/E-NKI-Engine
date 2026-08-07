@@ -1,0 +1,15 @@
+# E*NKI Engine — déploiement (a) client héberge, single-tenant
+# Monote le moteur + le CLI. Données et journaux persistés côté client.
+services:
+  enki-engine:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      # config client + journaux : restent chez le client
+      - ./instances:/app/instances
+      - ./skills:/app/skills
+      - ./core:/app/core
+      - ./cli:/app/cli
+    command: sh -c "npm install && tail -f /dev/null"
+    # Aucune variable sensible requise par défaut.
+    # Le client opère son agent, ou l'accompagnateur en accès contrôlé.

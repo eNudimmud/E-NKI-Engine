@@ -1,0 +1,11 @@
+{
+  "name": "orders",
+  "scope": {
+    "allowedActions": ["read", "send"],
+    "allowedSources": ["email", "api:shop"],
+    "outboundRequiresSignoff": true,
+    "statement": "Consolidation des commandes client depuis les canaux autorisés."
+  },
+  "inputs": { "channel": "email | api:shop" },
+  "outputs": { "consolidated": "file:./data/orders.json" }
+}
