@@ -72,18 +72,23 @@ async function cmdRun(client: string, skillName: string, params: Record<string, 
   const { dir, cfg } = await loadInstance(client);
   if (!cfg.skills.includes(skillName)) throw new Error(`Skill "${skillName}" non activée pour "${client}".`);
   const skill = await loadSkill(skillName);
-  // résout le dataHandler de l'instance en chemin absolu (isolation données)
+  // résout les chemins de l'instance en absolu (isolation données)
   const cfg2 = cfg as { dataHandlers?: Record<string, string> };
   const handler = cfg2.dataHandlers?.[skillName];
   const absHandler = handler
     ? handler.replace(/^file:\.\//, `${dir}/`).replace(/^file:/, `${dir}/`)
     : undefined;
+  // chemins dérivés par instance (vault, dossiers de sortie)
+  const enriched: Record<string, unknown> = { ...params };
+  if (absHandler) enriched._handler = absHandler;
+  enriched._vault = `${dir}/.vault`;
+  enriched._out = `${dir}/.${skillName}`;
   const result = runSkill({
     client,
     instanceDir: dir,
     instancesRoot: INSTANCES,
     skill,
-    params,
+    params: enriched,
     signer,
     cfg: { dataHandlers: absHandler ? { [skillName]: absHandler } : {} },
   });

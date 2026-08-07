@@ -1,0 +1,11 @@
+{
+  "name": "pdf-extract",
+  "scope": {
+    "allowedActions": ["read", "write"],
+    "allowedSources": ["doc", "email", "api:shop"],
+    "outboundRequiresSignoff": false,
+    "statement": "Extraction de documents du client vers structure interne, sous perimetre."
+  },
+  "inputs": { "source": "doc | email | api:shop", "fields": "liste de champs" },
+  "outputs": { "extract": "file:./.extracts/<id>.json" }
+}

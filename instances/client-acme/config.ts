@@ -14,16 +14,19 @@ export const config = {
     tagline: "On ne se précipite pas, on cultive.", // remplaçable par la sienne
   },
   sector: 'fiduciaire', // fiduciaire | artisan | web3 | generic
-  skills: ['orders'] as string[],
+  skills: ['orders', 'vault', 'invoicing', 'reminders', 'pdf-extract'] as string[],
   scope: {
-    allowedActions: ['read', 'send'],
-    allowedSources: ['email', 'api:shop'],
+    allowedActions: ['read', 'send', 'write'],
+    allowedSources: ['email', 'api:shop', 'orders', 'ledger', 'api:crm', 'doc'],
     outboundRequiresSignoff: true,
     statement: 'Périmètre défini et signé avec le client.',
   } as Scope,
   // Isolation données : le core ne sait pas où vivent les données client.
   dataHandlers: {
     orders: 'file:./data/orders.jsonl',
+    invoicing: 'file:./data/orders.jsonl',
+    reminders: 'file:./data/orders.jsonl',
+    'pdf-extract': 'file:./data/doc.pdf.jsonl',
   },
   operator: {
     defaultSigner: 'JD', // nommé, traçable

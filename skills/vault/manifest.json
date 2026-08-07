@@ -1,0 +1,11 @@
+{
+  "name": "vault",
+  "scope": {
+    "allowedActions": ["read", "write"],
+    "allowedSources": ["vault"],
+    "outboundRequiresSignoff": false,
+    "statement": "Memoire locale de l'instance, sous perimetre, jamais partagee."
+  },
+  "inputs": { "note": "texte", "kind": "note | decision | context" },
+  "outputs": { "entry": "file:./.vault/<id>.md" }
+}

@@ -1,2 +1,2 @@
-{"cmd":"Acheter 3 paniers","client":"Dupont"}
-{"cmd":"Acheter 1 corbeille","client":"Martin"}
+{"id":"CMD-001","client":"Dupont","amount":120}
+{"id":"CMD-002","client":"Martin","amount":80}

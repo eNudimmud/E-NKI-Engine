@@ -1,0 +1,11 @@
+{
+  "name": "invoicing",
+  "scope": {
+    "allowedActions": ["read", "send"],
+    "allowedSources": ["orders", "api:shop"],
+    "outboundRequiresSignoff": true,
+    "statement": "Facturation a partir des documents du client, envoi apres signoff."
+  },
+  "inputs": { "source": "orders | api:shop" },
+  "outputs": { "invoice": "file:./.invoices/<id>.md" }
+}

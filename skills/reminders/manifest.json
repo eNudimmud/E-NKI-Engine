@@ -1,0 +1,11 @@
+{
+  "name": "reminders",
+  "scope": {
+    "allowedActions": ["read", "send"],
+    "allowedSources": ["ledger", "api:crm"],
+    "outboundRequiresSignoff": true,
+    "statement": "Relances clients, redaction preparee, envoi apres signoff nomme."
+  },
+  "inputs": { "source": "ledger | api:crm", "filter": "unpaid | overdue" },
+  "outputs": { "draft": "file:./.reminders/<id>.md" }
+}
