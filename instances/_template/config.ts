@@ -14,7 +14,7 @@ export const config = {
     tagline: "On ne se précipite pas, on cultive.", // remplaçable par la sienne
   },
   sector: 'generic', // fiduciaire | artisan | web3 | generic
-  skills: ['orders', 'vault', 'invoicing', 'reminders', 'pdf-extract'] as string[],
+  skills: ['orders', 'vault', 'invoicing', 'reminders', 'pdf-extract', 'crm-sync', 'meeting-brief', 'content-operator', 'compliance-review', 'verification-gate', 'research-brief', 'onchain-watch', 'payments', 'deploy-monitor', 'ops-observability', 'code-review', 'decide', 'task-breakdown'] as string[],
   scope: {
     allowedActions: ['read', 'send'],
     allowedSources: ['email', 'api:shop'],

@@ -1,0 +1,11 @@
+{
+  "name": "code-review",
+  "scope": {
+    "allowedActions": ["read", "write"],
+    "allowedSources": ["doc", "api:ci"],
+    "outboundRequiresSignoff": false,
+    "statement": "Revue de code sous périmètre."
+  },
+  "inputs": { "source": "doc | api:ci" },
+  "outputs": { "review": "file:./.code-review/<id>.md" }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "content-operator",
+  "scope": {
+    "allowedActions": ["read", "send"],
+    "allowedSources": ["doc", "email"],
+    "outboundRequiresSignoff": true,
+    "statement": "Contenu préparé, publication après signoff nommé."
+  },
+  "inputs": { "source": "doc | email", "channel": "x | linkedin | blog" },
+  "outputs": { "draft": "file:./.content-operator/<id>.md" }
+}

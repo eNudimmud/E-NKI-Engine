@@ -12,31 +12,31 @@ instance via `config.ts → skills`. Patrons transposés depuis les repos public
 - `pdf-extract` ✓ — extraction de documents libres (codé)
 
 ## B. Relation client & vente
-- `crm-sync` — synchronisation CRM (à coder)
-- `meeting-brief` — compte-rendu de réunion (à coder)
-- `content-operator` — posts / rapports (à coder)
+- `crm-sync` ✓ — synchronisation CRM (codé)
+- `meeting-brief` ✓ — compte-rendu de réunion (codé)
+- `content-operator` ✓ — posts / rapports, envoi après signoff (codé)
 
 ## C. Conformité & sécurité
-- `compliance-review` — revue légale/nLPD (à coder)
-- `verification-gate` — porte de vérification (à coder)
+- `compliance-review` ✓ — revue légale/nLPD (codé)
+- `verification-gate` ✓ — porte de vérification (codé)
 - ledger (core) ✓ — journal intégral
 
 ## D. Mémoire & connaissances
 - `vault` ✓ — mémoire par instance, isolée (codé)
-- `research-brief` — synthèse de recherche (à coder)
+- `research-brief` ✓ — synthèse de recherche (codé)
 
 ## E. Web3 & on-chain
-- `onchain-watch` — surveillance on-chain (à coder)
-- `payments` — mandat bancaire / stripe (à coder)
+- `onchain-watch` ✓ — surveillance on-chain (codé)
+- `payments` ✓ — mandat bancaire / stripe, signoff requis (codé)
 
 ## F. Ops & fiabilité
-- `deploy-monitor` — déploiement + monitoring (à coder)
-- `ops-observability` — tableau de bord (à coder)
-- `code-review` — revue de code (à coder)
+- `deploy-monitor` ✓ — déploiement + monitoring (codé)
+- `ops-observability` ✓ — tableau de bord (codé)
+- `code-review` ✓ — revue de code (codé)
 
 ## G. Décision & méthode (interne agent)
-- `decide` — aide à décision (à coder)
-- `task-breakdown` — décomposition de tâche (à coder)
+- `decide` ✓ — aide à décision (codé)
+- `task-breakdown` ✓ — décomposition de tâche (codé)
 
 ## Conventions de skill
 - `propose()` : décrit, n'exécute jamais.

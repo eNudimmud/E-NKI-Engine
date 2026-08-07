@@ -1,0 +1,11 @@
+{
+  "name": "research-brief",
+  "scope": {
+    "allowedActions": ["read", "write"],
+    "allowedSources": ["doc", "email"],
+    "outboundRequiresSignoff": false,
+    "statement": "Synthèse de recherche sous périmètre."
+  },
+  "inputs": { "source": "doc | email" },
+  "outputs": { "brief": "file:./.research-brief/<id>.md" }
+}

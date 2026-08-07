@@ -1,0 +1,11 @@
+{
+  "name": "onchain-watch",
+  "scope": {
+    "allowedActions": ["read"],
+    "allowedSources": ["api:rpc", "api:indexer"],
+    "outboundRequiresSignoff": false,
+    "statement": "Surveillance on-chain en lecture seule, alerte sur seuil."
+  },
+  "inputs": { "source": "api:rpc | api:indexer", "threshold": "number" },
+  "outputs": { "check": "file:./.onchain-watch/<id>.json" }
+}

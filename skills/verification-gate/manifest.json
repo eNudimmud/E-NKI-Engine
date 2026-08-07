@@ -1,0 +1,11 @@
+{
+  "name": "verification-gate",
+  "scope": {
+    "allowedActions": ["read", "write"],
+    "allowedSources": ["ledger"],
+    "outboundRequiresSignoff": false,
+    "statement": "Vérification de périmètre et signoff, sous périmètre."
+  },
+  "inputs": { "action": "string", "signer": "string" },
+  "outputs": { "report": "file:./.verification-gate/<id>.json" }
+}

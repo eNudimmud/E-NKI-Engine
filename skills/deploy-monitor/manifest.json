@@ -1,0 +1,11 @@
+{
+  "name": "deploy-monitor",
+  "scope": {
+    "allowedActions": ["read", "write"],
+    "allowedSources": ["doc", "api:ci"],
+    "outboundRequiresSignoff": false,
+    "statement": "Déploiement et monitoring sous périmètre."
+  },
+  "inputs": { "source": "doc | api:ci" },
+  "outputs": { "report": "file:./.deploy-monitor/<id>.json" }
+}

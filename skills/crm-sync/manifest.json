@@ -1,0 +1,11 @@
+{
+  "name": "crm-sync",
+  "scope": {
+    "allowedActions": ["read", "write"],
+    "allowedSources": ["api:crm", "ledger"],
+    "outboundRequiresSignoff": true,
+    "statement": "Synchronisation CRM sous perimetre, cible externe apres signoff."
+  },
+  "inputs": { "source": "api:crm" },
+  "outputs": { "sync": "file:./.crm-sync/<id>.json" }
+}

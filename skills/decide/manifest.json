@@ -1,0 +1,11 @@
+{
+  "name": "decide",
+  "scope": {
+    "allowedActions": ["read", "write"],
+    "allowedSources": ["doc", "ledger"],
+    "outboundRequiresSignoff": false,
+    "statement": "Aide à décision sous périmètre, validation humaine."
+  },
+  "inputs": { "source": "doc | ledger", "question": "string" },
+  "outputs": { "analysis": "file:./.decide/<id>.md" }
+}

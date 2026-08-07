@@ -1,0 +1,11 @@
+{
+  "name": "payments",
+  "scope": {
+    "allowedActions": ["read", "send"],
+    "allowedSources": ["ledger", "api:bank"],
+    "outboundRequiresSignoff": true,
+    "statement": "Mandat de paiement préparé, exécution après signoff nommé."
+  },
+  "inputs": { "source": "ledger | api:bank", "method": "transfer | stripe" },
+  "outputs": { "mandate": "file:./.payments/<id>.json" }
+}

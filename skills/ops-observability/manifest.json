@@ -1,0 +1,11 @@
+{
+  "name": "ops-observability",
+  "scope": {
+    "allowedActions": ["read", "write"],
+    "allowedSources": ["api:ci", "ledger"],
+    "outboundRequiresSignoff": false,
+    "statement": "Tableau de bord sous périmètre."
+  },
+  "inputs": { "source": "api:ci | ledger" },
+  "outputs": { "dash": "file:./.ops-observability/<id>.json" }
+}

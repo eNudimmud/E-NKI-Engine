@@ -1,0 +1,11 @@
+{
+  "name": "task-breakdown",
+  "scope": {
+    "allowedActions": ["read", "write"],
+    "allowedSources": ["doc", "ledger"],
+    "outboundRequiresSignoff": false,
+    "statement": "Décomposition de tâche sous périmètre."
+  },
+  "inputs": { "source": "doc | ledger", "task": "string" },
+  "outputs": { "plan": "file:./.task-breakdown/<id>.md" }
+}

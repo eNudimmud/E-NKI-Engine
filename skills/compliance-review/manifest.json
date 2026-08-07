@@ -1,0 +1,11 @@
+{
+  "name": "compliance-review",
+  "scope": {
+    "allowedActions": ["read", "write"],
+    "allowedSources": ["doc", "ledger"],
+    "outboundRequiresSignoff": false,
+    "statement": "Aide technique à la conformité, sous périmètre."
+  },
+  "inputs": { "source": "doc | ledger", "framework": "nLPD | RGPD | FINMA" },
+  "outputs": { "review": "file:./.compliance-review/<id>.md" }
+}
