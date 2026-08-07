@@ -2,11 +2,11 @@
  * core/runtime.ts — Orchestrateur.
  *
  * Séquence contraignante (correctif Opus5) :
- *   1. kill-switch
+ *   1. kill-switch (vérifié avant ET après execute)
  *   2. PREPARED : propose() (aucun effet)
  *   3. SCOPE : intersection instance ∩ skill — hors périmètre → escalade
  *   4. EXECUTE : effets internes confinés (caps.injectés, jamais fs direct)
- *   5. si OUTBOUND : requireSignoff → EMIT (effet sortant) → VERIFIED
+ *   5. si OUTBOUND : requireSignoff → EMIT (effet sortant) → VERIFIED (signé)
  *      sinon : fin (OBSERVED seul)
  *
  * Aucun effet sortant n'est produit sans signoff. execute() ne peut pas
@@ -38,16 +38,21 @@ export interface RunContext {
   skill: SkillModule;
   params: Record<string, unknown>;
   signer: string | null;
-  /** Scope signé de l'instance (croisé avec le scope skill). */
   instanceScope: Scope;
-  /** Config de l'instance (pour résoudre les dataHandlers, confinés). */
+  /** Config de l'instance (isolation données). Le secret de signature vient
+   *  de l'environnement (ENKI_LEDGER_SECRET), jamais du dossier d'instance. */
   cfg: { dataHandlers?: Record<string, string> };
 }
 
-/** Construit les capacités confinées pour une instance. */
+/** Construit les capacités confinées pour une instance (compteur local). */
 function makeCaps(instanceDir: string): Caps {
+  let counter = 0;
   return {
     instanceDir,
+    nextId: () => {
+      counter += 1;
+      return `${Date.now().toString(36)}-${counter}`;
+    },
     read: (rel) => {
       const p = confineRead(instanceDir, rel);
       return readFileSync(p, 'utf8');
@@ -61,12 +66,19 @@ function makeCaps(instanceDir: string): Caps {
 }
 
 export function runSkill(ctx: RunContext): RunResult {
-  const audit = new AuditLog(ledgerDirFor(ctx.instancesRoot, ctx.client));
+  // Le secret ne vit PAS dans le dossier d'instance : une skill pourrait l'y lire
+  // (caps.read dans son propre répertoire est autorisé). Il vient de l'environnement.
+  const audit = new AuditLog(
+    ledgerDirFor(ctx.instancesRoot, ctx.client),
+    process.env.ENKI_LEDGER_SECRET ?? '',
+  );
 
-  if (isKilled(ctx.instanceDir)) {
+  const blocked = (): RunResult => {
     const e = audit.append({ state: 'prepared', source: ctx.skill.name, label: 'Bloqué', detail: 'Kill-switch armé — exécution refusée.' });
     return { prepared: e, observed: e, verified: null, escalated: true, error: 'kill-switch' };
-  }
+  };
+
+  if (isKilled(ctx.instanceDir)) return blocked();
 
   const caps = makeCaps(ctx.instanceDir);
 
@@ -92,29 +104,28 @@ export function runSkill(ctx: RunContext): RunResult {
     observed = audit.append({ state: 'observed', source: ctx.skill.name, label: 'Échec', detail: (err as Error).message, failed: true });
     return { prepared, observed, verified: null, escalated: false, error: (err as Error).message };
   }
-  audit.append(observed);
-  const observedResult = observed;
 
-  // 5. OUTBOUND ? → signoff → emit → verified
+  // kill-switch revérifié APRÈS execute (une skill n'a pas pu le désarmer)
+  if (isKilled(ctx.instanceDir)) return blocked();
+
+  // 5. OUTBOUND ? → signoff → emit → verified (signé)
   const outbound = isOutbound(proposal.action);
   if (outbound) {
     try {
       const so = requireSignoff(true, ctx.signer, proposal.label);
-      // EMIT seulement après signoff
       if (ctx.skill.emit) {
         const emitted = ctx.skill.emit(ctx.params, caps);
         const verified = audit.append({ state: 'verified', source: ctx.skill.name, label: emitted.label, detail: emitted.detail, signedBy: so.signedBy });
-        return { prepared, observed: observedResult, verified, escalated: false };
+        return { prepared, observed: observed, verified, escalated: false };
       } else {
-        // pas d'emit défini : l'effet sortant ne peut pas être produit
         const e = audit.append({ state: 'observed', source: ctx.skill.name, label: 'Bloqué', detail: 'Action sortante mais aucune implémentation emit().' });
-        return { prepared, observed: observedResult, verified: null, escalated: true, error: 'no-emit' };
+        return { prepared, observed: observed, verified: null, escalated: true, error: 'no-emit' };
       }
     } catch (err) {
       const e = audit.append({ state: 'observed', source: ctx.skill.name, label: 'En attente', detail: `Signoff requis non fourni : ${(err as Error).message}` });
-      return { prepared, observed: observedResult, verified: null, escalated: true, error: (err as Error).message };
+      return { prepared, observed: observed, verified: null, escalated: true, error: (err as Error).message };
     }
   }
 
-  return { prepared, observed: observedResult, verified: null, escalated: false };
+  return { prepared, observed: observed, verified: null, escalated: false };
 }

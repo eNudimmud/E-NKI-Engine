@@ -20,7 +20,11 @@ instances/*/.code-review/
 instances/*/.decide/
 instances/*/.task-breakdown/
 instances/*/data/
+# Un client réel = des données : jamais suivi (config.ts, persona.md, scope.md, .invoicing, ...)
+instances/*
 # Garde le template d'instance (pas de données réelles)
 !instances/_template/
+!instances/_template/**
 *.tsbuildinfo
 .DS_Store
+instances/_test/

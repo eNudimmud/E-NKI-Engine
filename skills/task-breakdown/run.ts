@@ -7,8 +7,6 @@ const SCOPE: Scope = {
   outboundRequiresSignoff: false,
   statement: 'Décomposition de tâche sous périmètre.',
 };
-
-let n = 0;
 export const skill: SkillModule = {
   name: 'task-breakdown',
   scope: SCOPE,
@@ -18,8 +16,7 @@ export const skill: SkillModule = {
   },
   execute(p, caps): Observation {
     const t = (p.task as string) ?? '?';
-    n += 1;
-    const id = `T${Date.now().toString(36)}-${n}`;
+    const id = `T${caps.nextId()}`;
     caps.write(`.task-breakdown/${id}.md`, `# Plan ${id}\n\nTâche : ${t}\n\nSous-tâches parallélisables.\nRédigé ${new Date().toISOString()}\n`);
     return { label: 'Plan écrit', detail: `Décomposition ${id} prête.` };
   },

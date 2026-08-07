@@ -17,6 +17,8 @@ import type { Scope } from '../../core/scope.js';
 
 export interface Caps {
   instanceDir: string;
+  /** Générateur d'ID local à l'instance (pas de state global partagé). */
+  nextId: () => string;
   read: (relativePath: string) => string; // retourne le contenu
   write: (relativePath: string, content: string) => void;
 }

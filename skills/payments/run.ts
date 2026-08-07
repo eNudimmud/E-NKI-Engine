@@ -7,8 +7,6 @@ const SCOPE: Scope = {
   outboundRequiresSignoff: true,
   statement: 'Mandat de paiement préparé, exécution après signoff nommé.',
 };
-
-let n = 0;
 export const skill: SkillModule = {
   name: 'payments',
   scope: SCOPE,
@@ -27,13 +25,12 @@ export const skill: SkillModule = {
     const handlerRel = (p._handler as string) ?? 'data/orders.jsonl';
     let count = 0;
     try { count = caps.read(handlerRel).trim().split('\n').filter(Boolean).length; } catch { count = 0; }
-    n += 1;
-    const id = `Y${Date.now().toString(36)}-${n}`;
+    const id = `Y${caps.nextId()}`;
     caps.write(`.payments/${id}.json`, JSON.stringify({ id, method, entries: count, at: new Date().toISOString() }, null, 2));
     return { label: 'Mandat préparé', detail: `Mandat ${id} (${method}, ${count} ligne(s)). En attente de signoff.` };
   },
   emit(p, caps): Observation {
-    const id = `Y${Date.now().toString(36)}-${n}`;
+    const id = `Y${caps.nextId()}`;
     caps.write(`.payments/${id}.sent`, `Exécuté ${new Date().toISOString()}\n`);
     return { label: 'Paiement exécuté', detail: `Mandat ${id} exécuté après signoff.` };
   },

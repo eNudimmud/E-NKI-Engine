@@ -7,8 +7,6 @@ const SCOPE: Scope = {
   outboundRequiresSignoff: false,
   statement: 'Déploiement et monitoring sous périmètre.',
 };
-
-let n = 0;
 export const skill: SkillModule = {
   name: 'deploy-monitor',
   scope: SCOPE,
@@ -19,8 +17,7 @@ export const skill: SkillModule = {
     const handlerRel = (p._handler as string) ?? 'data/doc.pdf.jsonl';
     let size = 0;
     try { size = Buffer.byteLength(caps.read(handlerRel), 'utf8'); } catch { size = 0; }
-    n += 1;
-    const id = `D${Date.now().toString(36)}-${n}`;
+    const id = `D${caps.nextId()}`;
     caps.write(`.deploy-monitor/${id}.json`, JSON.stringify({ id, size, at: new Date().toISOString() }, null, 2));
     return { label: 'Déploiement suivi', detail: `Rapport ${id} (${size} o config).` };
   },

@@ -7,8 +7,6 @@ const SCOPE: Scope = {
   outboundRequiresSignoff: true,
   statement: 'Synchronisation CRM sous périmètre, cible externe après signoff.',
 };
-
-let n = 0;
 export const skill: SkillModule = {
   name: 'crm-sync',
   scope: SCOPE,
@@ -20,8 +18,7 @@ export const skill: SkillModule = {
     const handlerRel = (p._handler as string) ?? 'data/orders.jsonl';
     let count = 0;
     try { count = caps.read(handlerRel).trim().split('\n').filter(Boolean).length; } catch { count = 0; }
-    n += 1;
-    const id = `C${Date.now().toString(36)}-${n}`;
+    const id = `C${caps.nextId()}`;
     caps.write(`.crm-sync/${id}.json`, JSON.stringify({ id, count, at: new Date().toISOString() }, null, 2));
     return { label: 'CRM synchronisé', detail: `Synchro ${id} (${count} entrées). Local à l'instance.` };
   },

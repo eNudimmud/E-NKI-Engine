@@ -7,8 +7,6 @@ const SCOPE: Scope = {
   outboundRequiresSignoff: false,
   statement: 'Aide technique à la conformité, sous périmètre.',
 };
-
-let n = 0;
 export const skill: SkillModule = {
   name: 'compliance-review',
   scope: SCOPE,
@@ -21,8 +19,7 @@ export const skill: SkillModule = {
     const fw = (p.framework as string) ?? 'nLPD';
     let size = 0;
     try { size = Buffer.byteLength(caps.read(handlerRel), 'utf8'); } catch { size = 0; }
-    n += 1;
-    const id = `K${Date.now().toString(36)}-${n}`;
+    const id = `K${caps.nextId()}`;
     caps.write(`.compliance-review/${id}.md`, `# Revue ${fw} ${id}\n\nSource : ${handlerRel || 'aucune'}\n${size} octets\n\nAide technique — pas un avis juridique.\nRédigé ${new Date().toISOString()}\n`);
     return { label: 'Revue conformité', detail: `Note ${id} (${fw}). À valider par le client.` };
   },

@@ -7,8 +7,6 @@ const SCOPE: Scope = {
   outboundRequiresSignoff: false,
   statement: 'Revue de code sous périmètre.',
 };
-
-let n = 0;
 export const skill: SkillModule = {
   name: 'code-review',
   scope: SCOPE,
@@ -19,8 +17,7 @@ export const skill: SkillModule = {
     const handlerRel = (p._handler as string) ?? 'data/doc.pdf.jsonl';
     const content = caps.read(handlerRel);
     const size = Buffer.byteLength(content, 'utf8');
-    n += 1;
-    const id = `R${Date.now().toString(36)}-${n}`;
+    const id = `R${caps.nextId()}`;
     caps.write(`.code-review/${id}.md`, `# Revue ${id}\n\n${size} octets\n\nRédigé ${new Date().toISOString()}\n`);
     return { label: 'Revue produite', detail: `Revue ${id} (${size} o). Merge = décision humaine.` };
   },

@@ -7,8 +7,6 @@ const SCOPE: Scope = {
   outboundRequiresSignoff: false,
   statement: 'Tableau de bord sous périmètre.',
 };
-
-let n = 0;
 export const skill: SkillModule = {
   name: 'ops-observability',
   scope: SCOPE,
@@ -19,8 +17,7 @@ export const skill: SkillModule = {
     const handlerRel = (p._handler as string) ?? 'data/orders.jsonl';
     let count = 0;
     try { count = caps.read(handlerRel).trim().split('\n').filter(Boolean).length; } catch { count = 0; }
-    n += 1;
-    const id = `O${Date.now().toString(36)}-${n}`;
+    const id = `O${caps.nextId()}`;
     caps.write(`.ops-observability/${id}.json`, JSON.stringify({ id, metrics: count, at: new Date().toISOString() }, null, 2));
     return { label: 'Dashboard généré', detail: `Dashboard ${id} (${count} métriques).` };
   },

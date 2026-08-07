@@ -7,8 +7,6 @@ const SCOPE: Scope = {
   outboundRequiresSignoff: false,
   statement: 'Vérification de périmètre et signoff, sous périmètre.',
 };
-
-let n = 0;
 export const skill: SkillModule = {
   name: 'verification-gate',
   scope: SCOPE,
@@ -19,8 +17,7 @@ export const skill: SkillModule = {
     const action = (p.action as string) ?? '?';
     const signer = (p.signer as string) ?? null;
     const ok = Boolean(signer);
-    n += 1;
-    const id = `G${Date.now().toString(36)}-${n}`;
+    const id = `G${caps.nextId()}`;
     caps.write(`.verification-gate/${id}.json`, JSON.stringify({ id, action, signoff: ok ? `signé:${signer}` : 'absent', at: new Date().toISOString() }, null, 2));
     return { label: 'Vérification faite', detail: `Porte ${id} : signoff ${ok ? 'présent' : 'ABSENT'}.` };
   },

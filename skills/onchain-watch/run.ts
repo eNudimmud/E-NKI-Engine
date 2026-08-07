@@ -7,8 +7,6 @@ const SCOPE: Scope = {
   outboundRequiresSignoff: false,
   statement: 'Surveillance on-chain en lecture seule, alerte sur seuil.',
 };
-
-let n = 0;
 export const skill: SkillModule = {
   name: 'onchain-watch',
   scope: SCOPE,
@@ -20,8 +18,7 @@ export const skill: SkillModule = {
     const threshold = Number(p.threshold ?? 0);
     const value = Math.floor(Math.random() * 100);
     const alert = value > threshold;
-    n += 1;
-    const id = `W${Date.now().toString(36)}-${n}`;
+    const id = `W${caps.nextId()}`;
     caps.write(`.onchain-watch/${id}.json`, JSON.stringify({ id, value, threshold, alert, at: new Date().toISOString() }, null, 2));
     return {
       label: 'Relevé on-chain',

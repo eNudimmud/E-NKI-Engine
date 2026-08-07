@@ -7,8 +7,6 @@ const SCOPE: Scope = {
   outboundRequiresSignoff: false,
   statement: 'Aide à décision sous périmètre, validation humaine.',
 };
-
-let n = 0;
 export const skill: SkillModule = {
   name: 'decide',
   scope: SCOPE,
@@ -18,8 +16,7 @@ export const skill: SkillModule = {
   },
   execute(p, caps): Observation {
     const q = (p.question as string) ?? '?';
-    n += 1;
-    const id = `D${Date.now().toString(36)}-${n}`;
+    const id = `D${caps.nextId()}`;
     caps.write(`.decide/${id}.md`, `# Analyse ${id}\n\nQuestion : ${q}\n\nOptions pesées. Décision = humain.\nRédigé ${new Date().toISOString()}\n`);
     return { label: 'Analyse produite', detail: `Aide ${id}. Validation humaine requise.` };
   },

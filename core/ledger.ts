@@ -8,7 +8,7 @@
 
 export type LedgerState = 'prepared' | 'observed' | 'verified';
 
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 
 const GENESIS = '0'.repeat(64);
 
@@ -21,20 +21,20 @@ export interface LedgerEntry {
   state: LedgerState;
   /** Nom de la skill ou du composant à l'origine */
   source: string;
-  /** Ce qui a été proposé / exécuté / validé */
   label: string;
   detail: string;
-  /** true si l'action a échoué (observé) */
   failed?: boolean;
   /** Signataire humain (verified uniquement) */
   signedBy?: string;
+  /** Signature = sha256(entrée sans sig + secret partagé instance). Absent si non signé. */
+  sig?: string;
 }
 
-let seq = 0;
+/** Entrée à passer à AuditLog.append() (prev/id/at/sig calculés par le journal). */
+export type LedgerInput = Omit<LedgerEntry, 'prev' | 'id' | 'at' | 'sig'>;
 
 function nextId(): string {
-  seq += 1;
-  return `L${Date.now().toString(36)}-${seq}`;
+  return `L${Date.now().toString(36)}-${randomUUID().slice(0, 8)}`;
 }
 
 export function entry(
@@ -57,14 +57,18 @@ export function entry(
   };
 }
 
-/** Calcule le hash d'une entrée (pour vérification de chaîne). */
+/** Calcule le hash d'intégrité d'une entrée (pour chaînage). */
 export function hashEntry(e: LedgerEntry): string {
   const { prev, ...rest } = e;
   return createHash('sha256').update(JSON.stringify(rest)).digest('hex');
 }
 
-/** Entrée à passer à AuditLog.append() (prev/id/at calculés par le journal). */
-export type LedgerInput = Omit<LedgerEntry, 'prev' | 'id' | 'at'>;
+/** Calcule la signature d'un signataire : sha256(entrée sans sig + secret). */
+export function signEntry(e: Omit<LedgerEntry, 'sig'>, secret: string): string {
+  return createHash('sha256').update(JSON.stringify(e) + '|' + secret).digest('hex');
+}
+
+export const STATE_ORDER: LedgerState[] = ['prepared', 'observed', 'verified'];
 
 export function formatLedger(entries: LedgerEntry[]): string {
   const glyph = { prepared: '◷', observed: '●', verified: '✓' } as const;
@@ -72,7 +76,8 @@ export function formatLedger(entries: LedgerEntry[]): string {
     const mark = e.failed ? '✗' : glyph[e.state];
     const who = e.signedBy ? ` [signé: ${e.signedBy}]` : '';
     const fail = e.failed ? ' ÉCHEC' : '';
-    return `${mark} ${e.at} · ${e.state.toUpperCase()} · ${e.source}\n   ${e.label} — ${e.detail}${fail}${who}`;
+    const sig = e.sig ? ' 🔏' : '';
+    return `${mark} ${e.at} · ${e.state.toUpperCase()} · ${e.source}\n   ${e.label} — ${e.detail}${fail}${who}${sig}`;
   });
   return lines.join('\n');
 }

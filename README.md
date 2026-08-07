@@ -18,6 +18,27 @@ bâti sur une méthode d'exécution vérifiable — pas un produit générique.
 > L'agent écrit ce qu'il compte faire. Il journalise ce qu'il a fait, échecs inclus.
 > Aucun livrable ne part sans qu'un humain nommé l'ait validé.
 
+## Signature des entrées vérifiées (opposabilité)
+
+Le journal est **toujours** complet et chaîné (intégrité détectable). Pour
+qu'une entrée `verified` devienne **opposable** (signée par une clé que
+seul l'opérateur détient), le secret doit venir de l'environnement — **jamais
+du dossier d'instance** (une skill y a un accès en lecture) :
+
+```bash
+# avant de lancer le moteur, en production :
+export ENKI_LEDGER_SECRET="$(openssl rand -hex 32)"   # valeur forte, hors repo
+```
+
+- `ENKI_LEDGER_SECRET` **posé**  → les entrées `verified` portent un `sig`
+  valide ; `verifyChain()` le contrôle. Piste opposable.
+- `ENKI_LEDGER_SECRET` **vide**  → aucune signature émise (pas de faux sceau).
+  Journal lisible, mais non opposable. C'est le comportement attendu tant que
+  le secret n'est pas fourni.
+
+Le secret ne doit jamais apparaître dans `instances/<client>/config.ts`
+(ignoré par `.gitignore`), ni dans le ledger.
+
 ## Démarrage
 
 ```bash

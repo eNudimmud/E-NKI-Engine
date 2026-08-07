@@ -7,8 +7,6 @@ const SCOPE: Scope = {
   outboundRequiresSignoff: false,
   statement: 'Synthèse de recherche sous périmètre.',
 };
-
-let n = 0;
 export const skill: SkillModule = {
   name: 'research-brief',
   scope: SCOPE,
@@ -19,8 +17,7 @@ export const skill: SkillModule = {
     const handlerRel = (p._handler as string) ?? 'data/doc.pdf.jsonl';
     const content = caps.read(handlerRel);
     const size = Buffer.byteLength(content, 'utf8');
-    n += 1;
-    const id = `B${Date.now().toString(36)}-${n}`;
+    const id = `B${caps.nextId()}`;
     caps.write(`.research-brief/${id}.md`, `# Synthèse ${id}\n\nSource : ${handlerRel}\n${size} octets\n\nRédigé ${new Date().toISOString()}\n`);
     return { label: 'Synthèse rédigée', detail: `Brief ${id} (${size} o).` };
   },

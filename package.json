@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "cli": "tsx cli/enki.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

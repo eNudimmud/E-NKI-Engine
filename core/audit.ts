@@ -3,21 +3,25 @@
  *
  * Intégrité : chaque entrée porte `prev` = hash de l'entrée précédente.
  * Toute suppression/altération devient détectable via verifyChain().
- * La tête de chaîne est LOCALE au fichier (pas de variable globale) : en
- * mode daemon/hybride, deux instances ne se croisent pas.
- * Isolation données : chaque instance écrit dans son propre dossier.
+ * Les entrées `verified` portent en plus `sig` = sha256(entrée + secret
+ * d'instance) — MAIS seulement si `ENKI_LEDGER_SECRET` est défini.
+ *   - secret posé  → piste d'audit OPPOSABLE (un tiers sans le secret ne
+ *                    produit pas de sig valide) ;
+ *   - secret vide  → journal COMPLET et LISIBLE, mais NON opposable (on ne
+ *                    signe pas avec un secret public : ce serait un faux sceau).
+ * La tête de chaîne est LOCALE au fichier (pas de variable globale).
  */
 
 import { appendFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 import type { LedgerEntry, LedgerInput } from './ledger.js';
-import { entry, hashEntry } from './ledger.js';
+import { entry, hashEntry, signEntry } from './ledger.js';
 
 export class AuditLog {
-  private head = '0'.repeat(64); // genesis local au fichier
+  private head: string; // tête de chaîne = dérivée du DERNIER fichier (persistante entre runs)
 
-  constructor(private readonly ledgerDir: string) {
+  constructor(private readonly ledgerDir: string, private readonly secret: string = '') {
     const last = this.last();
-    if (last) this.head = last.prev;
+    this.head = last ? hashEntry(last) : '0'.repeat(64);
   }
 
   append(e: LedgerInput): LedgerEntry {
@@ -26,6 +30,12 @@ export class AuditLog {
       signedBy: e.signedBy,
       prev: this.head,
     });
+    // Aucune signature si le secret est vide : mieux vaut pas de sceau
+    // qu'un faux sceau (sha256 public) que n'importe qui reproduit.
+    if (full.state === 'verified' && full.signedBy && this.secret) {
+      const { sig, ...unsigned } = full;
+      full.sig = signEntry(unsigned, this.secret);
+    }
     mkdirSync(this.ledgerDir, { recursive: true });
     const file = `${this.ledgerDir}/ledger.jsonl`;
     appendFileSync(file, JSON.stringify(full) + '\n');
@@ -46,15 +56,19 @@ export class AuditLog {
     return all.length ? all[all.length - 1] : null;
   }
 
-  /** Vérifie l'intégrité chaînée. Renvoie true si aucune altération. */
-  verifyChain(): { ok: boolean; brokenAt?: number } {
+  /** Vérifie intégrité chaîne + signatures des entrées verified. */
+  verifyChain(): { ok: boolean; brokenAt?: number; badSigAt?: number } {
     const all = this.all();
     let prev = '0'.repeat(64);
     for (let i = 0; i < all.length; i++) {
       const e = all[i];
       if (e.prev !== prev) return { ok: false, brokenAt: i };
-      const h = hashEntry(e);
-      prev = h;
+      if (e.state === 'verified' && e.signedBy && this.secret) {
+        const { sig, ...unsigned } = e;
+        const expected = signEntry(unsigned, this.secret);
+        if (sig !== expected) return { ok: false, badSigAt: i };
+      }
+      prev = hashEntry(e);
     }
     return { ok: true };
   }
