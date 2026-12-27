@@ -1,5 +1,6 @@
 ---
 name: code-review
+description: Produit une revue de code, le merge restant humain. Use when a diff or source file needs a structured review.
 trigger: "Revue de code pour le client, ecrit sous perimetre, jamais poussee sans validation."
 steps:
   1. Lire le diff / le code via le dataHandler.

@@ -12,8 +12,6 @@ const SCOPE: Scope = {
   statement: 'Extraction de documents du client vers structure interne, sous périmètre.',
 };
 
-let ext = 0;
-
 export const skill: SkillModule = {
   name: 'pdf-extract',
   scope: SCOPE,
@@ -28,8 +26,7 @@ export const skill: SkillModule = {
     const handlerRel = (params._handler as string) ?? 'data/doc.pdf.jsonl';
     const content = caps.read(handlerRel);
     const size = Buffer.byteLength(content, 'utf8');
-    ext += 1;
-    const id = `E${Date.now().toString(36)}-${ext}`;
+    const id = `E${caps.nextId()}`;
     const structured = { id, source, sizeBytes: size, extractedAt: new Date().toISOString(), fields: { note: 'champs extraits (à implémenter: PDF/OCR)' } };
     caps.write(`.extracts/${id}.json`, JSON.stringify(structured, null, 2));
     return { label: 'Document extrait', detail: `Extrait ${id} écrit (${size} octets depuis "${source}"). Structure prête.` };

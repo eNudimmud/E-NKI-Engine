@@ -28,7 +28,7 @@ export const skill: SkillModule = {
     caps.write(`.content-operator/${id}.md`, `# Brouillon ${id}\n\n${size} octets source\n\nRédigé ${new Date().toISOString()}\n`);
     return { label: 'Brouillon rédigé', detail: `Brouillon ${id} prêt. En attente de signoff pour publication.` };
   },
-  emit(p, caps): Observation {
+  emit(_p, caps): Observation {
     const id = `P${caps.nextId()}`;
     caps.write(`.content-operator/${id}.sent`, `Publié ${new Date().toISOString()}\n`);
     return { label: 'Contenu publié', detail: `Brouillon ${id} publié après signoff.` };

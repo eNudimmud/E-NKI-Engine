@@ -1,5 +1,6 @@
 ---
 name: decide
+description: Aide à la décision sans décider à la place de l'humain. Use when options must be weighed for a named human reviewer.
 trigger: "Aide a la decision structuree pour l'agent : pese les options dans le perimetre, propose, ne decide pas a la place de l'humain."
 steps:
   1. Lire la question et les options via le dataHandler.

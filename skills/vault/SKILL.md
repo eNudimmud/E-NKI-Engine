@@ -1,5 +1,6 @@
 ---
 name: vault
+description: Tient la mémoire isolée de l'instance (notes, décisions, contexte). Use when the client agent must record or recall instance-local knowledge.
 trigger: "Le client veut une memoire propre a son instance : notes, decisions, contexte reel, recuperee et consignee sous perimetre."
 steps:
   1. Lecture des entrees existantes du vault de l'instance (.vault/).

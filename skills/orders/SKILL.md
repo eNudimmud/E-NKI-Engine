@@ -1,5 +1,6 @@
 ---
 name: orders
+description: Consolide les commandes clients depuis les canaux autorisés. Use when orders arrive by email or shop API and must be listed before any outbound send.
 trigger: "Commandes clients reçues sur un ou plusieurs canaux, à consolider."
 steps:
   1. Lire les commandes depuis le handler configuré (email / api:shop).

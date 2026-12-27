@@ -1,23 +1,28 @@
 # Créer une instance client
 
-Une instance = un dossier `instances/<client>/` contenant la config, le
-persona et le périmètre signé. C'est tout ce que le client possède.
+Voie recommandée : l'onboarding guidé (`docs/ONBOARDING.md`).
+La commande `init` reste disponible pour un déploiement avancé.
 
-## Commande
+## Onboarding
+
+```bash
+npx tsx cli/enki.ts welcome
+npx tsx cli/enki.ts onboard --answers ./onboarding.json
+```
+
+## Init manuel
 
 ```bash
 npx tsx cli/enki.ts init <client> --persona "Atlas" --sector "fiduciaire"
 ```
 
-Cela duplique `instances/_template/` et surcharge `persona.name` et `sector`.
+Duplique `instances/_template/` (config, `SOUL.md`, persona, périmètre).
 
 ## Personnalisation
 
-- **Persona** (`config.ts`) : `persona.name` (ex: "Atlas"), `voice`,
-  `tagline`. Le client a SON agent, pas un E*NKI déguisé.
-- **Skills activées** : `skills: ['orders', ...]`.
-- **Périmètre** (`scope`) : `allowedActions`, `allowedSources`,
-  `outboundRequiresSignoff`. Toute action hors liste → escalade.
-- **Isolation données** (`dataHandlers`) : `file:`, `api:`, `db:` pointés
-  par le client. Le core ne sait pas où vivent les données.
-- **Signoff** (`operator.defaultSigner`) : nom humain traçable.
+- **Persona / SOUL** : nom, ton, langue, limites, style de décision.
+- **Skills** : `skills: ['orders', ...]`.
+- **Périmètre** : `allowedActions`, `allowedSources`, `outboundRequiresSignoff`.
+- **Résidence** : `residency.home` (`CH` | `EEA` | `LOCAL`).
+- **tenantId** : identifiant d'isolation, identique au dossier d'instance.
+- **Signoff** : `operator.defaultSigner`, humain nommé.

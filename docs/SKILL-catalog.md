@@ -1,51 +1,35 @@
-# Catalogue des skills E*NKI Engine
+# Catalogue des skills E-NKI Engine
 
-Taxonomie des skills par domaine utile à une PME générique. Chaque skill est
-un module `skills/<nom>/` (SKILL.md + manifest.json + run.ts), activable par
-instance via `config.ts → skills`. Patrons transposés depuis les repos publics
-(oh-my-hermes, hermes-agent, agent-skills) — aucun contenu perso copié.
+Taxonomie des skills par domaine utile à une PME. Chaque skill suit
+Agent Skills (`SKILL.md` avec `name` + `description`) et le contrat
+`propose` / `execute` / `emit`. Discovery : `npx tsx cli/enki.ts skills --discover`.
 
-## A. Back-office & administratif
-- `orders` ✓ — consolidation de commandes (existe)
-- `invoicing` ✓ — facturation depuis bons de livraison (codé)
-- `reminders` ✓ — relances clients, envoi après signoff (codé)
-- `pdf-extract` ✓ — extraction de documents libres (codé)
+## Accueil
+- `onboarding` — configurateur guidé, génère SOUL client et config
 
-## B. Relation client & vente
-- `crm-sync` ✓ — synchronisation CRM (codé)
-- `meeting-brief` ✓ — compte-rendu de réunion (codé)
-- `content-operator` ✓ — posts / rapports, envoi après signoff (codé)
+## A. Back-office
+- `orders`, `invoicing`, `reminders`, `pdf-extract`
 
-## C. Conformité & sécurité
-- `compliance-review` ✓ — revue légale/nLPD (codé)
-- `verification-gate` ✓ — porte de vérification (codé)
-- ledger (core) ✓ — journal intégral
+## B. Relation client
+- `crm-sync`, `meeting-brief`, `content-operator`
 
-## D. Mémoire & connaissances
-- `vault` ✓ — mémoire par instance, isolée (codé)
-- `research-brief` ✓ — synthèse de recherche (codé)
+## C. Conformité
+- `compliance-review`, `verification-gate`, journal core
 
-## E. Web3 & on-chain
-- `onchain-watch` ✓ — surveillance on-chain (codé)
-- `payments` ✓ — mandat bancaire / stripe, signoff requis (codé)
+## D. Mémoire
+- `vault`, `research-brief`
 
-## F. Ops & fiabilité
-- `deploy-monitor` ✓ — déploiement + monitoring (codé)
-- `ops-observability` ✓ — tableau de bord (codé)
-- `code-review` ✓ — revue de code (codé)
+## E. Finance & on-chain
+- `onchain-watch`, `payments`
 
-## G. Décision & méthode (interne agent)
-- `decide` ✓ — aide à décision (codé)
-- `task-breakdown` ✓ — décomposition de tâche (codé)
+## F. Ops
+- `deploy-monitor`, `ops-observability`, `code-review`
 
-## Conventions de skill
-- `propose()` : décrit, n'exécute jamais.
-- `execute()` : effet observé, lève en cas d'échec (journalisé ÉCHEC).
-- Périmètre déclaré dans `manifest.json` (`scope`) ; hors périmètre → escalade.
-- Données client via `params._handler` (résolu depuis `dataHandlers` instance).
-- Sortie dans `instances/<client>/.<skill>/` — isolation totale.
+## G. Décision
+- `decide`, `task-breakdown`
 
-## Sources d'inspiration (transposition, pas copie)
-- rlaope/oh-my-hermes (mémoire, ops, conformité)
-- NousResearch/hermes-agent (finance, email, on-chain, mcp)
-- addyosmani/agent-skills (méthode, code, sécurité)
+## Conventions
+- Discovery : `name` + `description` uniquement.
+- Activation : `SKILL.md` complet, moins de 500 lignes.
+- Données client via `params._handler`.
+- Sortie dans `instances/<tenant>/.<skill>/`.

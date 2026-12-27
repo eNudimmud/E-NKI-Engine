@@ -1,5 +1,6 @@
 ---
 name: onchain-watch
+description: Surveille un état on-chain en lecture seule et alerte sur seuil. Use when a contract or protocol must be watched without sending transactions.
 trigger: "Surveillance continue d'un protocole ou contrat on-chain, avec escalade humaine sur seuil."
 steps:
   1. Lire l'etat on-chain via le dataHandler (RPC / indexeur).

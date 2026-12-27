@@ -1,0 +1,11 @@
+{
+  "name": "onboarding",
+  "scope": {
+    "allowedActions": ["read", "write"],
+    "allowedSources": ["ledger"],
+    "outboundRequiresSignoff": false,
+    "statement": "Onboarding guidé : génération et validation de l'instance client."
+  },
+  "inputs": { "answers": "object" },
+  "outputs": { "instance": "instances/<tenantId>/" }
+}

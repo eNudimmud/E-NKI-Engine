@@ -1,5 +1,6 @@
 ---
 name: reminders
+description: Rédige des relances clients, jamais envoyées sans validation humaine. Use when unpaid invoices or follow-ups must be prepared.
 trigger: "Relance de clients (impayes, rappels) redigee et preparee, jamais envoyee sans validation humaine."
 steps:
   1. Lire les dossiers a relancer via le dataHandler.

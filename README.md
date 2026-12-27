@@ -1,70 +1,72 @@
-# E*NKI Engine
+# E-NKI Engine
 
-Moteur d'exécution agentique standardisé. Chaque client reçoit **son** agent,
-bâti sur une méthode d'exécution vérifiable — pas un produit générique.
+Moteur d'orchestration agentique souverain pour **PME et entreprises en
+Suisse et dans toute la francophonie** (UE / CH). Chaque client déploie
+**son** agent, gouverné, auditable, aligné nLPD / RGPD.
 
-## Les trois couches
+## Les couches
 
-1. **Core** (`core/`) — la discipline d'exécution, agnostique et réutilisable :
-   ledger préparé / observé / vérifié, périmètre écrit avant exécution,
-   validation humaine nommée, journal intégral, arrêt d'urgence.
-2. **Skills** (`skills/`) — briques modulaires par cas d'usage. On greffe ce qu'il faut.
-3. **Instance** (`instances/<client>/`) — la seule chose que le client possède :
-   config, persona, périmètre. Format standard, jamais captif.
+1. **Accueil** (`SOUL.md`) — persona d'accueil et architecte-configurateur.
+2. **Core** (`core/`) — prepared / observed / verified, policy firewall, HITL,
+   MCP, A2A, résidence, journal append-only, kill-switch.
+3. **Skills** (`skills/`) — briques `agentskills.io`, chargement progressif.
+4. **Instance** (`instances/<tenant>/`) — config, `SOUL.md` client, périmètre.
+
+`AGENTS.md` porte les règles opérationnelles. `SOUL.md` porte l'identité
+d'accueil. Le `SOUL.md` de l'agent client est généré à l'onboarding.
 
 ## Principe de confiance
 
 > Préparé · Observé · Vérifié
 > L'agent écrit ce qu'il compte faire. Il journalise ce qu'il a fait, échecs inclus.
-> Aucun livrable ne part sans qu'un humain nommé l'ait validé.
+> Aucun livrable sortant, paiement ou décision individuelle automatisée
+> ne part sans qu'un humain nommé l'ait validé (HITL fail-closed).
 
-## Signature des entrées vérifiées (opposabilité)
+## Onboarding (recommandé)
 
-Le journal est **toujours** complet et chaîné (intégrité détectable). Pour
-qu'une entrée `verified` devienne **opposable** (signée par une clé que
-seul l'opérateur détient), le secret doit venir de l'environnement — **jamais
-du dossier d'instance** (une skill y a un accès en lecture) :
+Le client n'édite aucun fichier technique. Voir [docs/ONBOARDING.md](docs/ONBOARDING.md).
 
 ```bash
-# avant de lancer le moteur, en production :
-export ENKI_LEDGER_SECRET="$(openssl rand -hex 32)"   # valeur forte, hors repo
+npx tsx cli/enki.ts welcome
+npx tsx cli/enki.ts onboard --answers ./onboarding.json
 ```
 
-- `ENKI_LEDGER_SECRET` **posé**  → les entrées `verified` portent un `sig`
-  valide ; `verifyChain()` le contrôle. Piste opposable.
-- `ENKI_LEDGER_SECRET` **vide**  → aucune signature émise (pas de faux sceau).
-  Journal lisible, mais non opposable. C'est le comportement attendu tant que
-  le secret n'est pas fourni.
+L'hôte présente le moteur, collecte le contexte (secteur, HITL, résidence
+CH/EEE, MCP, persona, budget), puis génère et valide l'instance.
 
-Le secret ne doit jamais apparaître dans `instances/<client>/config.ts`
-(ignoré par `.gitignore`), ni dans le ledger.
-
-## Démarrage
+## Démarrage manuel (avancé)
 
 ```bash
-# créer une instance client depuis le template
 npx tsx cli/enki.ts init client-acme --persona "Atlas" --sector "fiduciaire"
-
-# lister les skills disponibles
-npx tsx cli/enki.ts skills
-
-# exécuter une skill dans le périmètre de l'instance
+npx tsx cli/enki.ts skills --discover
 npx tsx cli/enki.ts run client-acme orders --params '{"channel":"email"}'
-
-# afficher le journal de la dernière exécution
 npx tsx cli/enki.ts ledger client-acme
+npx tsx cli/enki.ts card client-acme
+npx tsx cli/enki.ts kill client-acme
 ```
+
+## Signature du journal
+
+```bash
+export ENKI_LEDGER_SECRET="$(openssl rand -hex 32)"
+```
+
+- Secret posé → entrées `verified` signées, piste opposable.
+- Secret vide → journal complet, non signé (pas de faux sceau).
+
+Le secret ne vit jamais dans `instances/<tenant>/`.
+
+## Conformité et architecture
+
+- [docs/COMPLIANCE.md](docs/COMPLIANCE.md) — nLPD, RGPD, résidence
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — policy, MCP, A2A, skills
+- [docs/METHOD.md](docs/METHOD.md) — méthode prepared / observed / verified
 
 ## Déploiement
 
-- **(a) Client héberge** : `deploy/docker-compose.yml` — single-tenant, données chez lui.
-- **(c) Hybride** : core managé par l'opérateur, données restent chez le client.
-  Voir `deploy/hybrid-gateway.md`.
-
-Dans les deux cas : les données du client ne sortent jamais du périmètre défini
-(`instances/<client>/config.ts` → `dataHandlers`). Le core ne sait pas où elles vivent.
+- Client héberge : `deploy/docker-compose.yml` — single-tenant.
+- Hybride : `deploy/hybrid-gateway.md` — données chez le client.
 
 ## Licence
 
-MIT — pas de format captif, pas de licence de revente. Le client repart avec
-le code et la doc.
+MIT — pas de format captif. Le client repart avec le code et la doc.

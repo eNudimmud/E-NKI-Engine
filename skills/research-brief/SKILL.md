@@ -1,5 +1,6 @@
 ---
 name: research-brief
+description: Rédige une synthèse documentaire sourcée. Use when research notes must be consolidated for the client.
 trigger: "Synthese de recherche documentaire pour le client, consignee dans son vault d'instance."
 steps:
   1. Lire les sources via le dataHandler.

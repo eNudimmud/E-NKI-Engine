@@ -1,5 +1,6 @@
 ---
 name: crm-sync
+description: Synchronise le CRM du client dans le périmètre de l'instance. Use when CRM records must be aligned with internal tools.
 trigger: "Synchronisation de donnees entre le CRM du client et ses outils internes, sous perimetre."
 steps:
   1. Lire les entrees CRM via le dataHandler.

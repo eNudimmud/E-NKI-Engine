@@ -1,7 +1,5 @@
 /**
- * test/barrier.test.ts — Les quatre scénarios de barrière (correctifs Opus5).
- * Rejouables : `npm test`. Si un execute() mal écrit casse la barrière, ce
- * test le détecte au lieu de le laisser passer en silence.
+ * test/barrier.test.ts — Les scénarios de barrière historiques, rejouables.
  */
 
 import { test } from 'node:test';
@@ -16,6 +14,7 @@ import type { SkillModule } from '../skills/_template/manifest.js';
 
 const ROOT = join(process.cwd(), 'instances', '_test');
 const SECRET = 'test-secret';
+const SIGNER = 'Opérateur Test';
 
 const fullScope: Scope = {
   allowedActions: ['read', 'send', 'write'],
@@ -71,6 +70,7 @@ test('2. Périmètre croisé : scope instance vide → escalade', () => {
 });
 
 test('3. Confinement : ../ et chemin absolu bloqués', () => {
+  setup();
   assert.throws(() => confineRead(ROOT, '../escape.jsonl'), /périmètre/i);
   assert.throws(() => confineRead(ROOT, '/etc/passwd'), /périmètre/i);
   assert.throws(() => confine(ROOT, '.kill'), /kill-switch/i);
@@ -82,9 +82,8 @@ test('4. Journal chaîné : truquer une ligne est détecté', () => {
   const a = new AuditLog(dir, SECRET);
   a.append({ state: 'prepared', source: 's', label: 'a', detail: '1' });
   a.append({ state: 'observed', source: 's', label: 'b', detail: '2' });
-  a.append({ state: 'verified', source: 's', label: 'c', detail: '3', signedBy: 'JD' });
+  a.append({ state: 'verified', source: 's', label: 'c', detail: '3', signedBy: SIGNER });
   assert.equal(a.verifyChain().ok, true, 'intègre avant trucage');
-  // trucage : supprime la ligne 2
   const file = `${dir}/ledger.jsonl`;
   const lines = readFileSync(file, 'utf8').trim().split('\n');
   lines.splice(1, 1);
@@ -101,14 +100,13 @@ test('5. Signature : entrée verified porte un sig valide (secret via env)', () 
   const skill = mkSkill('payments', fullScope, true);
   const r = runSkill({
     client: '_test', instanceDir: ROOT, instancesRoot: join(process.cwd(), 'instances'),
-    skill, params: { action: 'send' }, signer: 'JD', instanceScope: fullScope,
+    skill, params: { action: 'send' }, signer: SIGNER, instanceScope: fullScope,
     cfg: {},
   });
   delete process.env.ENKI_LEDGER_SECRET;
   assert.ok(r.verified, 'doit être vérifié avec signer');
   assert.ok(r.verified!.sig, 'l\'entrée verified porte un sig');
   const dir = ledgerDirFor(join(process.cwd(), 'instances'), '_test');
-  // verifyChain lit le secret depuis le constructeur (comme le runtime lit l'env)
   assert.equal(new AuditLog(dir, SECRET).verifyChain().ok, true, 'sig valide avec bon secret');
   assert.equal(new AuditLog(dir, 'mauvais').verifyChain().ok, false, 'sig invalide avec mauvais secret');
 });
@@ -119,24 +117,22 @@ test('6. Chaîne persistante entre deux constructions (comme deux runs de suite)
   const a = new AuditLog(dir, SECRET);
   a.append({ state: 'prepared', source: 's', label: 'a', detail: '1' });
   a.append({ state: 'observed', source: 's', label: 'b', detail: '2' });
-  // Nouvelle construction = nouveau processus : doit relire la tête depuis le fichier
   const b = new AuditLog(dir, SECRET);
-  b.append({ state: 'verified', source: 's', label: 'c', detail: '3', signedBy: 'JD' });
+  b.append({ state: 'verified', source: 's', label: 'c', detail: '3', signedBy: SIGNER });
   assert.equal(b.verifyChain().ok, true, 'la chaîne continue après reconstruction de l’objet');
 });
 
 test('7. (1 bis) Aucune signature si le secret est vide — pas de faux sceau', () => {
   setup();
-  delete process.env.ENKI_LEDGER_SECRET; // aucun secret d'environnement
+  delete process.env.ENKI_LEDGER_SECRET;
   const skill = mkSkill('payments', fullScope, true);
   const r = runSkill({
     client: '_test', instanceDir: ROOT, instancesRoot: join(process.cwd(), 'instances'),
-    skill, params: { action: 'send' }, signer: 'JD', instanceScope: fullScope,
+    skill, params: { action: 'send' }, signer: SIGNER, instanceScope: fullScope,
     cfg: {},
   });
   assert.ok(r.verified, 'doit être vérifié avec signer');
   assert.equal(r.verified!.sig, undefined, 'sans secret : AUCUNE signature (1 bis)');
   const dir = ledgerDirFor(join(process.cwd(), 'instances'), '_test');
-  // verifyChain sans secret ne doit pas exiger de sig : chaîne OK
   assert.equal(new AuditLog(dir, '').verifyChain().ok, true, 'verifyChain OK sans secret');
 });

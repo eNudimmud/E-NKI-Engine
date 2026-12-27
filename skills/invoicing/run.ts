@@ -13,8 +13,6 @@ const SCOPE: Scope = {
   statement: 'Facturation à partir des documents du client, envoi après signoff.',
 };
 
-let inv = 0;
-
 export const skill: SkillModule = {
   name: 'invoicing',
   scope: SCOPE,
@@ -42,8 +40,7 @@ export const skill: SkillModule = {
     } catch {
       count = 0;
     }
-    inv += 1;
-    const id = `F${Date.now().toString(36)}-${inv}`;
+    const id = `F${caps.nextId()}`;
     caps.write(`.invoices/${id}.md`, `# Facture ${id}\n\nSource : ${source}\nLignes : ${count}\n\nGénérée ${new Date().toISOString()}\n`);
     return {
       label: 'Facture générée',
@@ -51,9 +48,9 @@ export const skill: SkillModule = {
     };
   },
 
-  emit(params, caps): Observation {
+  emit(_params, caps): Observation {
     // Appelé UNIQUEMENT après signoff. Ici : marquer comme envoyée.
-    const id = `F${Date.now().toString(36)}-${inv}`;
+    const id = `F${caps.nextId()}`;
     caps.write(`.invoices/${id}.sent`, `Envoyée ${new Date().toISOString()}\n`);
     return { label: 'Facture envoyée', detail: `Facture ${id} transmise après signoff.` };
   },

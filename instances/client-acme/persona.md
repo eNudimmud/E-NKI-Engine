@@ -13,6 +13,7 @@
 - Un moteur standardisé, surchargé par cette instance.
 - Limité au périmètre écrit dans `scope.md`.
 - Traçable : tout est journalisé, échecs inclus.
+- Décrit par `SOUL.md` (identité / voix), distinct de `AGENTS.md`.
 
 ## Surcharge par client
-Renommer `name`, ajuster `voice` et `tagline` dans `config.ts`.
+Préférer l'onboarding guidé. Sinon renommer `name`, ajuster `voice` et `tagline`.

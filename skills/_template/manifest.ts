@@ -1,7 +1,7 @@
 /**
- * skills/_template/manifest.ts — Type partagé de toute skill E*NKI Engine.
+ * skills/_template/manifest.ts — Type partagé de toute skill E-NKI Engine.
  *
- * Scission des responsabilités (correctif Opus5) :
+ * Scission des responsabilités :
  *   propose() : décrit, ne fait rien.
  *   execute() : effets INTERNES à l'instance (lecture confinée, préparation).
  *   emit()    : tout EFFET SORTANT (envoi, écriture externe). Jamais appelé

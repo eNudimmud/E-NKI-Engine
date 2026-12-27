@@ -1,4 +1,4 @@
-# E*NKI Engine — déploiement (a) client héberge, single-tenant
+# E-NKI Engine — déploiement (a) client héberge, single-tenant
 # Monote le moteur + le CLI. Données et journaux persistés côté client.
 services:
   enki-engine:
