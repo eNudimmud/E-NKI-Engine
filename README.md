@@ -69,4 +69,4 @@ Le secret ne vit jamais dans `instances/<tenant>/`.
 
 ## Licence
 
-MIT — pas de format captif. Le client repart avec le code et la doc.
+AGPL-3.0 — code 100 % ouvert et auditable, pas de format captif. Toute exploitation en service fermé ou commercial nécessite une licence commerciale dédiée.

@@ -28,6 +28,6 @@ incompatible n'a été importé tel quel.
 | invoicing | grille préparé/observé/vérifié (interne) | MIT | Principe de journalisation |
 
 Toutes les sources listées sont sous licence MIT (permissive, compatible avec
-notre MIT). Aucune dépendance à code source fermé. En cas de réutilisation chez
+notre licence AGPL-3.0). Aucune dépendance à code source fermé. En cas de réutilisation chez
 un client soumis à audit (fiduciaire, finance), ce document tient lieu de
 traçabilité.

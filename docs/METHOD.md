@@ -29,4 +29,4 @@ décisions individuelles automatisées (art. 21 nLPD / art. 22 RGPD).
 - Action Firewall : allowlist tenant/rôle, schéma, rate-limit, budget.
 - Kill-switch : l'instance coupe tout en posant un fichier d'état.
 - Isolation tenant et résidence des données.
-- Réversibilité : code, config et doc remis au client (MIT).
+- Réversibilité : code, config et doc remis au client (AGPL-3.0).

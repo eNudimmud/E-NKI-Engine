@@ -20,6 +20,6 @@ dataHandler (local)  ←──→  Core E-NKI (managé)
 
 - Kill-switch : le client peut couper la connexion core à tout moment.
 - Registre des traitements : localisation = "chez le client".
-- En cas de litige : le client repart avec le code (MIT).
+- En cas de litige : le client repart avec le code (AGPL-3.0).
 
 C'est le modèle recommandé quand le client veut l'opération sans héberger.

@@ -24,7 +24,7 @@ techniques et aux décideurs. Il ne constitue pas un avis juridique.
 - Art. 22 : pas de décision exclusivement automatisée produisant des effets
   juridiques sans base et sans intervention humaine. Même porte HITL.
 - Minimisation : skills activées = cas d'usage déclarés à l'onboarding.
-- Droits des personnes : le client conserve code, config et journaux (MIT).
+- Droits des personnes : le client conserve code, config et journaux (AGPL-3.0).
 
 ## Résidence et routage
 

@@ -1,7 +1,7 @@
 ---
 name: onboarding
 description: Accueille le client et génère une instance E-NKI complète (config, SOUL.md, Agent Card) à partir de réponses structurées. Use when a Swiss or francophone SME starts configuration or asks to set up its sovereign agent.
-license: MIT
+license: AGPL-3.0-only
 ---
 
 # Onboarding — architecte-configurateur
