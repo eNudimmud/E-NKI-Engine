@@ -22,9 +22,15 @@ instances/*/.task-breakdown/
 instances/*/data/
 # Un client réel = des données : jamais suivi (config.ts, persona.md, scope.md, .invoicing, ...)
 instances/*
-# Garde le template d'instance (pas de données réelles)
+# Garde le template d'instance et la démo publique (pas de données réelles)
 !instances/_template/
 !instances/_template/**
+!instances/client-acme/
+!instances/client-acme/**
 *.tsbuildinfo
 .DS_Store
 instances/_test/
+instances/_sectest/
+instances/demo-onboard/
+instances/x-unknown/
+instances/smoke-onboard/

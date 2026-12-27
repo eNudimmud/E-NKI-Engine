@@ -1,5 +1,5 @@
 /**
- * core/ledger.ts — Le principe fondamental d'E*NKI.
+ * core/ledger.ts — Le principe fondamental d'E-NKI.
  *
  * Trois états, rien d'autre. Une entrée de journal = une action ou un propos.
  * Les échecs sont journalisés comme les succès : un journal sans échec est
@@ -28,6 +28,14 @@ export interface LedgerEntry {
   signedBy?: string;
   /** Signature = sha256(entrée sans sig + secret partagé instance). Absent si non signé. */
   sig?: string;
+  tenantId?: string;
+  actor?: string;
+  model?: string;
+  tool?: string;
+  policyDecision?: string;
+  policyReason?: string;
+  hitl?: string;
+  result?: string;
 }
 
 /** Entrée à passer à AuditLog.append() (prev/id/at/sig calculés par le journal). */
@@ -42,7 +50,19 @@ export function entry(
   source: string,
   label: string,
   detail: string,
-  opts: { failed?: boolean; signedBy?: string; prev?: string } = {},
+  opts: {
+    failed?: boolean;
+    signedBy?: string;
+    prev?: string;
+    tenantId?: string;
+    actor?: string;
+    model?: string;
+    tool?: string;
+    policyDecision?: string;
+    policyReason?: string;
+    hitl?: string;
+    result?: string;
+  } = {},
 ): LedgerEntry {
   return {
     id: nextId(),
@@ -54,12 +74,20 @@ export function entry(
     detail,
     failed: opts.failed,
     signedBy: opts.signedBy,
+    tenantId: opts.tenantId,
+    actor: opts.actor,
+    model: opts.model,
+    tool: opts.tool,
+    policyDecision: opts.policyDecision,
+    policyReason: opts.policyReason,
+    hitl: opts.hitl,
+    result: opts.result,
   };
 }
 
 /** Calcule le hash d'intégrité d'une entrée (pour chaînage). */
 export function hashEntry(e: LedgerEntry): string {
-  const { prev, ...rest } = e;
+  const { prev: _prev, ...rest } = e;
   return createHash('sha256').update(JSON.stringify(rest)).digest('hex');
 }
 
@@ -77,7 +105,8 @@ export function formatLedger(entries: LedgerEntry[]): string {
     const who = e.signedBy ? ` [signé: ${e.signedBy}]` : '';
     const fail = e.failed ? ' ÉCHEC' : '';
     const sig = e.sig ? ' 🔏' : '';
-    return `${mark} ${e.at} · ${e.state.toUpperCase()} · ${e.source}\n   ${e.label} — ${e.detail}${fail}${who}${sig}`;
+    const tenant = e.tenantId ? ` · tenant:${e.tenantId}` : '';
+    return `${mark} ${e.at} · ${e.state.toUpperCase()} · ${e.source}${tenant}\n   ${e.label} — ${e.detail}${fail}${who}${sig}`;
   });
   return lines.join('\n');
 }

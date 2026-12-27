@@ -67,6 +67,6 @@ export function confine(base: string, candidate: string): string {
 /** Vérifie qu'un chemin existe et est bien dans le périmètre (lecture). */
 export function confineRead(base: string, candidate: string): string {
   const p = confine(base, candidate);
-  if (!existsSync(p)) throw new Error(`Fichier introuvable hors périmètre : ${candidate}`);
+  if (!existsSync(p)) throw new Error(`Fichier introuvable dans le périmètre : ${candidate}`);
   return p;
 }

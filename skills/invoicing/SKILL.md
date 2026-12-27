@@ -1,5 +1,6 @@
 ---
 name: invoicing
+description: Génère des factures depuis les commandes du client, envoi après signoff. Use when preparing or sending invoices.
 trigger: "Generation de factures a partir de bons de livraison ou commandes, dans le perimetre de l'instance."
 steps:
   1. Lire la source (bons de livraison / commandes) via le dataHandler.

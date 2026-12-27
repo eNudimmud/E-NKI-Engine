@@ -16,7 +16,14 @@ export const skill: SkillModule = {
   },
   execute(p, caps): Observation {
     const threshold = Number(p.threshold ?? 0);
-    const value = Math.floor(Math.random() * 100);
+    const handlerRel = (p._handler as string) ?? 'data/onchain.jsonl';
+    let value = 0;
+    try {
+      const raw = caps.read(handlerRel).trim().split('\n').filter(Boolean).pop() ?? '{}';
+      value = Number((JSON.parse(raw) as { value?: number }).value ?? 0);
+    } catch {
+      throw new Error(`Source on-chain illisible (${handlerRel}).`);
+    }
     const alert = value > threshold;
     const id = `W${caps.nextId()}`;
     caps.write(`.onchain-watch/${id}.json`, JSON.stringify({ id, value, threshold, alert, at: new Date().toISOString() }, null, 2));

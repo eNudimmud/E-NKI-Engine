@@ -1,4 +1,4 @@
-# Écrire une skill E*NKI Engine
+# Écrire une skill E-NKI Engine
 
 Une skill = un module qui **propose** puis **exécute**. Elle déclare son
 périmètre (verbe + source). Le runtime vérifie le périmètre avant
@@ -8,7 +8,7 @@ périmètre (verbe + source). Le runtime vérifie le périmètre avant
 
 ```
 skills/<nom>/
-  SKILL.md        déclencheur, étapes, pièges, vérification
+  SKILL.md        frontmatter agentskills.io (name, description) + instructions
   manifest.json   nom, scope, inputs/outputs
   run.ts          export `skill: SkillModule`
 ```

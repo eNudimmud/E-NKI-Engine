@@ -1,15 +1,13 @@
 /**
- * core/audit.ts — Journal horodaté intégral, sur disque, par instance.
+ * core/audit.ts — Journal horodaté intégral, append-only, par tenant.
  *
  * Intégrité : chaque entrée porte `prev` = hash de l'entrée précédente.
  * Toute suppression/altération devient détectable via verifyChain().
- * Les entrées `verified` portent en plus `sig` = sha256(entrée + secret
- * d'instance) — MAIS seulement si `ENKI_LEDGER_SECRET` est défini.
- *   - secret posé  → piste d'audit OPPOSABLE (un tiers sans le secret ne
- *                    produit pas de sig valide) ;
- *   - secret vide  → journal COMPLET et LISIBLE, mais NON opposable (on ne
- *                    signe pas avec un secret public : ce serait un faux sceau).
- * La tête de chaîne est LOCALE au fichier (pas de variable globale).
+ * Les entrées `verified` portent en plus `sig` = sha256(entrée + secret)
+ * seulement si `ENKI_LEDGER_SECRET` est défini.
+ *
+ * Append-only : aucune API de réécriture. Toute mutation hors append
+ * casse la chaîne.
  */
 
 import { appendFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
@@ -17,9 +15,13 @@ import type { LedgerEntry, LedgerInput } from './ledger.js';
 import { entry, hashEntry, signEntry } from './ledger.js';
 
 export class AuditLog {
-  private head: string; // tête de chaîne = dérivée du DERNIER fichier (persistante entre runs)
+  private head: string;
 
-  constructor(private readonly ledgerDir: string, private readonly secret: string = '') {
+  constructor(
+    private readonly ledgerDir: string,
+    private readonly secret: string = '',
+    private readonly tenantId: string = '',
+  ) {
     const last = this.last();
     this.head = last ? hashEntry(last) : '0'.repeat(64);
   }
@@ -29,11 +31,17 @@ export class AuditLog {
       failed: e.failed,
       signedBy: e.signedBy,
       prev: this.head,
+      tenantId: e.tenantId ?? (this.tenantId || undefined),
+      actor: e.actor,
+      model: e.model,
+      tool: e.tool ?? e.source,
+      policyDecision: e.policyDecision,
+      policyReason: e.policyReason,
+      hitl: e.hitl,
+      result: e.result,
     });
-    // Aucune signature si le secret est vide : mieux vaut pas de sceau
-    // qu'un faux sceau (sha256 public) que n'importe qui reproduit.
     if (full.state === 'verified' && full.signedBy && this.secret) {
-      const { sig, ...unsigned } = full;
+      const { sig: _sig, ...unsigned } = full;
       full.sig = signEntry(unsigned, this.secret);
     }
     mkdirSync(this.ledgerDir, { recursive: true });
@@ -64,9 +72,9 @@ export class AuditLog {
       const e = all[i];
       if (e.prev !== prev) return { ok: false, brokenAt: i };
       if (e.state === 'verified' && e.signedBy && this.secret) {
-        const { sig, ...unsigned } = e;
+        const { sig: _sig, ...unsigned } = e;
         const expected = signEntry(unsigned, this.secret);
-        if (sig !== expected) return { ok: false, badSigAt: i };
+        if (e.sig !== expected) return { ok: false, badSigAt: i };
       }
       prev = hashEntry(e);
     }

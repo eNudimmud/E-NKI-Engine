@@ -1,16 +1,23 @@
 {
   "name": "enki-engine",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "cli": "tsx cli/enki.ts",
+    "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
     "test": "tsx --test test/*.test.ts"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "tsx": "^4.19.0",
-    "typescript": "^5.6.0"
+    "@types/node": "^22.20.1",
+    "eslint": "^10.17.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0"
   }
 }

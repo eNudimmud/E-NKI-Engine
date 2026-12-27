@@ -29,7 +29,7 @@ export const skill: SkillModule = {
     caps.write(`.payments/${id}.json`, JSON.stringify({ id, method, entries: count, at: new Date().toISOString() }, null, 2));
     return { label: 'Mandat préparé', detail: `Mandat ${id} (${method}, ${count} ligne(s)). En attente de signoff.` };
   },
-  emit(p, caps): Observation {
+  emit(_p, caps): Observation {
     const id = `Y${caps.nextId()}`;
     caps.write(`.payments/${id}.sent`, `Exécuté ${new Date().toISOString()}\n`);
     return { label: 'Paiement exécuté', detail: `Mandat ${id} exécuté après signoff.` };

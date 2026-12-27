@@ -1,5 +1,6 @@
 ---
 name: payments
+description: Prépare un mandat de paiement, exécution seulement après signoff nommé. Use when a transfer or payment mandate must be prepared.
 trigger: "Preparation de mandat de paiement (virement bancaire, stripe) sous perimetre, envoi apres signoff."
 steps:
   1. Lire la demande de paiement via le dataHandler.

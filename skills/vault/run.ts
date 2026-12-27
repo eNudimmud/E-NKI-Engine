@@ -15,8 +15,6 @@ const SCOPE: Scope = {
   statement: 'Mémoire locale de l’instance, sous périmètre, jamais partagée.',
 };
 
-let vid = 0;
-
 export const skill: SkillModule = {
   name: 'vault',
   scope: SCOPE,
@@ -37,8 +35,7 @@ export const skill: SkillModule = {
     const note = (params.note as string) ?? '';
     const sensitive = Boolean(params.sensitive);
     if (!note.trim()) throw new Error('Note vide — rien à consigner.');
-    vid += 1;
-    const id = `V${Date.now().toString(36)}-${vid}`;
+    const id = `V${caps.nextId()}`;
     const body = `# ${kind}\n\n${note}\n\n---\n*consigné ${new Date().toISOString()}${sensitive ? ' · sensible (signoff requis)' : ''}*\n`;
     caps.write(`.vault/${id}.md`, body);
     return {

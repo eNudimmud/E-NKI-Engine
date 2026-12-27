@@ -1,5 +1,6 @@
 ---
 name: meeting-brief
+description: Rédige un brief ou compte-rendu de réunion. Use when meeting notes or transcripts must be summarized.
 trigger: "Generation d'un compte-rendu ou d'un brief a partir d'une reunion (notes, transcript)."
 steps:
   1. Lire les notes de reunion via le dataHandler.

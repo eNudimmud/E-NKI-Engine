@@ -1,34 +1,51 @@
-# Conformité — nLPD / RGPD
+# Conformité — nLPD (Suisse) et RGPD (francophonie / UE)
 
-E*NKI Engine est conçu pour tenir la conformité suisse (nLPD révisée) et le
-RGPD quand applicable.
+E-NKI Engine est conçu pour les responsables de traitement en Suisse et
+dans l'espace francophone européen. Ce document s'adresse aux équipes
+techniques et aux décideurs. Il ne constitue pas un avis juridique.
 
-## Principe : les données du client ne sortent pas
+## Principes
 
-- Le core ne sait pas où vivent les données. Les handlers (`dataHandlers`)
-  sont définis par l'instance et pointent chez le client.
-- Aucune télémétrie, aucun appel réseau non déclaré dans le périmètre.
+- Les données du client restent dans le périmètre de son instance.
+- Aucune télémétrie. Aucun appel réseau hors sources déclarées.
+- Résidence par tenant : `CH`, `EEA` ou `LOCAL`.
+- Transfert hors liste d'adéquation : refusé, sauf `authorizedTransfers`.
 
-## Registre des traitements
+## nLPD (Suisse)
 
-Pour chaque instance, documenter :
+- Art. 21 : décision individuelle automatisée → information de la personne
+  et possibilité d'un examen humain. Le moteur applique un HITL fail-closed
+  sur la skill `decide` et tout `automatedDecision`.
+- Journal d'audit horodaté, échecs inclus, signataire nommé pour les sortants.
+- Kill-switch : arrêt immédiat, non désarmable par une skill.
+
+## RGPD (UE / francophonie)
+
+- Art. 22 : pas de décision exclusivement automatisée produisant des effets
+  juridiques sans base et sans intervention humaine. Même porte HITL.
+- Minimisation : skills activées = cas d'usage déclarés à l'onboarding.
+- Droits des personnes : le client conserve code, config et journaux (MIT).
+
+## Résidence et routage
+
+| Profil | Résidence | Modèle |
+|---|---|---|
+| Suisse | `CH` | local ou hébergé CH |
+| Francophonie UE | `EEA` | local ou hébergé EEE |
+| Souverain local | `LOCAL` | aucun transfert |
+
+## Registre des traitements (par instance)
 
 | Champ | Source |
 |---|---|
-| Responsable du traitement | `config.ts` → `operator.defaultSigner` |
-| Finalité | périmètre (`scope.statement`) |
-| Base légale | consentement client |
-| Localisation des données | `dataHandlers` |
-| Sous-traitants | liste fournie au client |
-| Durée de conservation | contrat de prestation |
+| Responsable | `operator.defaultSigner` |
+| Finalité | `scope.statement` + skills activées |
+| Cadre | `legalFramework` (`nLPD`, `RGPD`, `nLPD+RGPD`) |
+| Localisation | `residency.home` + `dataHandlers` |
+| Sous-traitants | connexions MCP déclarées |
+| Conservation | contrat client |
 
-## Droits des personnes
+## Onboarding
 
-Accès, rectification, effacement, opposition, portabilité — exercés via le
-contact de l'instance. Le code et les journaux sont remis au client.
-
-## Audit
-
-Chaque exécution est journalisée (`instances/<client>/.ledger/ledger.jsonl`)
-avec horodatage, échecs inclus, et signataire humain pour les sortants.
-C'est la piste d'audit exploitable en revue réglementaire.
+Le persona d'accueil (`SOUL.md`) collecte le cadre légal et la résidence
+avant toute génération d'instance. Une config incomplète est refusée.

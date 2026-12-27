@@ -1,5 +1,6 @@
 ---
 name: deploy-monitor
+description: Suit un déploiement et son monitoring dans le périmètre. Use when a client service deployment must be recorded and watched.
 trigger: "Deploiement et monitoring d'un service de l'instance, sous perimetre."
 steps:
   1. Lire la config de deploiement via le dataHandler.

@@ -1,7 +1,7 @@
-# PROVENANCE des skills E*NKI Engine
+# PROVENANCE des skills E-NKI Engine
 
 Transposition de patrons (pas copie de code) depuis trois dépôts publics.
-Chaque skill a été réécrite selon l'architecture E*NKI Engine (core + scope +
+Chaque skill a été réécrite selon l'architecture E-NKI Engine (core + scope +
 signoff + confinement). Aucun fichier binaire ou snippet sous licence
 incompatible n'a été importé tel quel.
 
@@ -25,7 +25,7 @@ incompatible n'a été importé tel quel.
 | task-breakdown | NousResearch/hermes-agent (decompose) | MIT | Décomposition de tâche |
 | reminders | (interne) | — | Relance avec signoff |
 | pdf-extract | (interne) | — | Extraction documentaire |
-| invoicing | Helvetic Vault (grille préparé/observé/vérifié) | Propriétaire JD | Principe de journalisation |
+| invoicing | grille préparé/observé/vérifié (interne) | MIT | Principe de journalisation |
 
 Toutes les sources listées sont sous licence MIT (permissive, compatible avec
 notre MIT). Aucune dépendance à code source fermé. En cas de réutilisation chez

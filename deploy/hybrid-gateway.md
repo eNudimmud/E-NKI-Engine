@@ -1,13 +1,13 @@
 # Déploiement (c) — Hybride : core managé, données client
 
-Le core E*NKI Engine tourne chez l'opérateur (pour mise à jour, surveillance
+Le core E-NKI Engine tourne chez l'opérateur (pour mise à jour, surveillance
 d'invariants, alertes). Les **données** du client restent chez lui.
 
 ## Architecture
 
 ```
 [Client]                    [Opérateur]
-dataHandler (local)  ←──→  Core E*NKI (managé)
+dataHandler (local)  ←──→  Core E-NKI (managé)
 (instance, .ledger)         surveillance + alertes
 ```
 
